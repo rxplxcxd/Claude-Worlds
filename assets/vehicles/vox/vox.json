@@ -1,0 +1,557 @@
+{
+ "_comment": "Renders of the theodd1in voxel vehicles (CC BY-SA 4.0) by tools/art/voxel_vehicles.py. anchor = ground centre in file px; file scale 0.5 like assets/penzilla.",
+ "files": {
+  "pickup_blue_front.png": {
+   "anchor": [
+    62.3,
+    79.4
+   ],
+   "size": [
+    125,
+    108
+   ]
+  },
+  "pickup_blue_back.png": {
+   "anchor": [
+    62.3,
+    101.3
+   ],
+   "size": [
+    125,
+    132
+   ]
+  },
+  "pickup_green_front.png": {
+   "anchor": [
+    62.3,
+    79.4
+   ],
+   "size": [
+    125,
+    108
+   ]
+  },
+  "pickup_green_back.png": {
+   "anchor": [
+    62.3,
+    101.3
+   ],
+   "size": [
+    125,
+    132
+   ]
+  },
+  "pickup_orange_front.png": {
+   "anchor": [
+    62.3,
+    79.4
+   ],
+   "size": [
+    125,
+    108
+   ]
+  },
+  "pickup_orange_back.png": {
+   "anchor": [
+    62.3,
+    101.3
+   ],
+   "size": [
+    125,
+    132
+   ]
+  },
+  "pickup_white_front.png": {
+   "anchor": [
+    62.3,
+    79.4
+   ],
+   "size": [
+    125,
+    108
+   ]
+  },
+  "pickup_white_back.png": {
+   "anchor": [
+    62.3,
+    101.3
+   ],
+   "size": [
+    125,
+    132
+   ]
+  },
+  "sports_blue_front.png": {
+   "anchor": [
+    59.1,
+    69.8
+   ],
+   "size": [
+    115,
+    95
+   ]
+  },
+  "sports_blue_back.png": {
+   "anchor": [
+    55.9,
+    60.7
+   ],
+   "size": [
+    115,
+    88
+   ]
+  },
+  "sports_orange_front.png": {
+   "anchor": [
+    59.1,
+    69.8
+   ],
+   "size": [
+    115,
+    95
+   ]
+  },
+  "sports_orange_back.png": {
+   "anchor": [
+    55.9,
+    60.7
+   ],
+   "size": [
+    115,
+    88
+   ]
+  },
+  "sedan_brown_front.png": {
+   "anchor": [
+    62.3,
+    101.3
+   ],
+   "size": [
+    125,
+    130
+   ]
+  },
+  "sedan_brown_back.png": {
+   "anchor": [
+    62.3,
+    95.9
+   ],
+   "size": [
+    125,
+    127
+   ]
+  },
+  "sedan_purple_front.png": {
+   "anchor": [
+    62.3,
+    101.3
+   ],
+   "size": [
+    125,
+    130
+   ]
+  },
+  "sedan_purple_back.png": {
+   "anchor": [
+    62.3,
+    95.9
+   ],
+   "size": [
+    125,
+    127
+   ]
+  },
+  "sedan_orange_front.png": {
+   "anchor": [
+    62.3,
+    101.3
+   ],
+   "size": [
+    125,
+    130
+   ]
+  },
+  "sedan_orange_back.png": {
+   "anchor": [
+    62.3,
+    95.9
+   ],
+   "size": [
+    125,
+    127
+   ]
+  },
+  "micro_yellow_front.png": {
+   "anchor": [
+    57.5,
+    96.7
+   ],
+   "size": [
+    115,
+    125
+   ]
+  },
+  "micro_yellow_back.png": {
+   "anchor": [
+    57.5,
+    91.2
+   ],
+   "size": [
+    115,
+    119
+   ]
+  },
+  "micro_green_front.png": {
+   "anchor": [
+    57.5,
+    96.7
+   ],
+   "size": [
+    115,
+    125
+   ]
+  },
+  "micro_green_back.png": {
+   "anchor": [
+    57.5,
+    91.2
+   ],
+   "size": [
+    115,
+    119
+   ]
+  },
+  "micro_purple_front.png": {
+   "anchor": [
+    57.5,
+    96.7
+   ],
+   "size": [
+    115,
+    125
+   ]
+  },
+  "micro_purple_back.png": {
+   "anchor": [
+    57.5,
+    91.2
+   ],
+   "size": [
+    115,
+    119
+   ]
+  },
+  "estate_grey_front.png": {
+   "anchor": [
+    81.5,
+    103.1
+   ],
+   "size": [
+    163,
+    141
+   ]
+  },
+  "estate_grey_back.png": {
+   "anchor": [
+    81.5,
+    94.0
+   ],
+   "size": [
+    163,
+    130
+   ]
+  },
+  "estate_blue_front.png": {
+   "anchor": [
+    81.5,
+    103.1
+   ],
+   "size": [
+    163,
+    141
+   ]
+  },
+  "estate_blue_back.png": {
+   "anchor": [
+    81.5,
+    94.0
+   ],
+   "size": [
+    163,
+    130
+   ]
+  },
+  "van_brown_front.png": {
+   "anchor": [
+    83.1,
+    118.7
+   ],
+   "size": [
+    166,
+    160
+   ]
+  },
+  "van_brown_back.png": {
+   "anchor": [
+    83.1,
+    111.4
+   ],
+   "size": [
+    166,
+    149
+   ]
+  },
+  "van_white_blue_front.png": {
+   "anchor": [
+    83.1,
+    118.7
+   ],
+   "size": [
+    166,
+    160
+   ]
+  },
+  "van_white_blue_back.png": {
+   "anchor": [
+    83.1,
+    111.4
+   ],
+   "size": [
+    166,
+    149
+   ]
+  },
+  "van_small_white_front.png": {
+   "anchor": [
+    76.7,
+    103.9
+   ],
+   "size": [
+    154,
+    137
+   ]
+  },
+  "van_small_white_back.png": {
+   "anchor": [
+    76.7,
+    94.7
+   ],
+   "size": [
+    154,
+    134
+   ]
+  },
+  "flatbed_van_grey_front.png": {
+   "anchor": [
+    89.5,
+    91.5
+   ],
+   "size": [
+    179,
+    132
+   ]
+  },
+  "flatbed_van_grey_back.png": {
+   "anchor": [
+    89.5,
+    118.9
+   ],
+   "size": [
+    179,
+    165
+   ]
+  },
+  "ice_cream_pink_front.png": {
+   "anchor": [
+    78.3,
+    118.0
+   ],
+   "size": [
+    157,
+    154
+   ]
+  },
+  "ice_cream_pink_back.png": {
+   "anchor": [
+    78.3,
+    127.1
+   ],
+   "size": [
+    157,
+    165
+   ]
+  },
+  "ice_cream_blue_front.png": {
+   "anchor": [
+    78.3,
+    118.0
+   ],
+   "size": [
+    157,
+    154
+   ]
+  },
+  "ice_cream_blue_back.png": {
+   "anchor": [
+    78.3,
+    127.1
+   ],
+   "size": [
+    157,
+    165
+   ]
+  },
+  "tanker_light_front.png": {
+   "anchor": [
+    135.9,
+    148.9
+   ],
+   "size": [
+    269,
+    218
+   ]
+  },
+  "tanker_light_back.png": {
+   "anchor": [
+    132.7,
+    158.1
+   ],
+   "size": [
+    269,
+    233
+   ]
+  },
+  "flatbed_truck_dark_front.png": {
+   "anchor": [
+    132.7,
+    117.2
+   ],
+   "size": [
+    266,
+    186
+   ]
+  },
+  "flatbed_truck_dark_back.png": {
+   "anchor": [
+    132.7,
+    158.1
+   ],
+   "size": [
+    266,
+    233
+   ]
+  }
+ },
+ "kinds": {
+  "pickup_blue": {
+   "label": "Pick-up",
+   "family": "pickup",
+   "source": "simple/Pickup truck/pickuptruck_blue.vox"
+  },
+  "pickup_green": {
+   "label": "Pick-up",
+   "family": "pickup",
+   "source": "simple/Pickup truck/pickuptruck_green.vox"
+  },
+  "pickup_orange": {
+   "label": "Pick-up",
+   "family": "pickup",
+   "source": "simple/Pickup truck/pickuptruck_orange.vox"
+  },
+  "pickup_white": {
+   "label": "Pick-up",
+   "family": "pickup",
+   "source": "simple/Pickup truck/pickuptruck_white.vox"
+  },
+  "sports_blue": {
+   "label": "Sportwagen",
+   "family": "sports",
+   "source": "simple/Sports/sports_blue.vox"
+  },
+  "sports_orange": {
+   "label": "Sportwagen",
+   "family": "sports",
+   "source": "simple/Sports/sports_orange.vox"
+  },
+  "sedan_brown": {
+   "label": "Limousine",
+   "family": "sedan",
+   "source": "simple/Standard/standard_brown.vox"
+  },
+  "sedan_purple": {
+   "label": "Limousine",
+   "family": "sedan",
+   "source": "simple/Standard/standard_purple.vox"
+  },
+  "sedan_orange": {
+   "label": "Limousine",
+   "family": "sedan",
+   "source": "simple/Standard/standard_orange.vox"
+  },
+  "micro_yellow": {
+   "label": "Kleinstwagen",
+   "family": "micro",
+   "source": "v2/Cars/Micro/vox/yellow.vox"
+  },
+  "micro_green": {
+   "label": "Kleinstwagen",
+   "family": "micro",
+   "source": "v2/Cars/Micro/vox/green.vox"
+  },
+  "micro_purple": {
+   "label": "Kleinstwagen",
+   "family": "micro",
+   "source": "v2/Cars/Micro/vox/purple.vox"
+  },
+  "estate_grey": {
+   "label": "Kombi",
+   "family": "estate",
+   "source": "v2/Cars/Standard/vox/grey.vox"
+  },
+  "estate_blue": {
+   "label": "Kombi",
+   "family": "estate",
+   "source": "v2/Cars/Standard/vox/blue.vox"
+  },
+  "van_brown": {
+   "label": "Transporter",
+   "family": "van",
+   "source": "v2/Vans/vox/van style3 brown.vox"
+  },
+  "van_white_blue": {
+   "label": "Transporter",
+   "family": "van",
+   "source": "v2/Vans/vox/van style2 white-blue.vox"
+  },
+  "van_small_white": {
+   "label": "Kastenwagen",
+   "family": "van_small",
+   "source": "more/Small Vans/van_small_white.vox"
+  },
+  "flatbed_van_grey": {
+   "label": "Pritschenwagen",
+   "family": "van_flat",
+   "source": "more/Flatbed Van/van_flat_grey.vox"
+  },
+  "ice_cream_pink": {
+   "label": "Eiswagen",
+   "family": "ice_cream",
+   "source": "more/Ice Cream Van/van_ice_cream_1_pink.vox"
+  },
+  "ice_cream_blue": {
+   "label": "Eiswagen",
+   "family": "ice_cream",
+   "source": "more/Ice Cream Van/van_ice_cream_2_blue.vox"
+  },
+  "tanker_light": {
+   "label": "Tankwagen",
+   "family": "tanker",
+   "source": "more/Tanker Truck/truck_tanker_light.vox"
+  },
+  "flatbed_truck_dark": {
+   "label": "Pritschen-Lkw",
+   "family": "truck_flat",
+   "source": "more/Flatbed Truck/truck_flat_dark.vox"
+  }
+ }
+}

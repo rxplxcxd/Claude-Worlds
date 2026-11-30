@@ -28,6 +28,23 @@ Diese Datei spiegelt `data/credits.json` (im Spiel: Menü → *Mitwirkende & Liz
 - Concordium (Weltratssitz): eigene Grafik des WORLDS-Projekts, mit einem eigenen isometrischen Renderer im Stil der Penzilla-Außenwelt erzeugt (keine Fremd- oder Penzilla-Pixel). Inschriften gesetzt in Liberation Serif (SIL Open Font License).
 - Schrift und Engine: Godot Engine (MIT-Lizenz).
 
+## Fahrzeuge (Voxel)
+- **Voxel vehicles by theodd1in**:
+  - https://theodd1in.itch.io/vehicles,
+  - „More Simple Voxel Art Vehicles“,
+  - https://theodd1in.itch.io/vehicles2.
+- **Lizenz:** CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+- **Bearbeitet für WORLDS:**
+  - mit eigenem Renderer in der Penzilla-Isometrie gerendert (2 Ansichten),
+  - auf Penzilla-Fahrzeuggröße skaliert,
+  - Farben angeglichen (Scheiben hellblau, Reifen pflaumengrau, Karosserie heller),
+  - Kontur ergänzt.
+- Die bearbeiteten Bilder stehen ebenfalls unter **CC BY-SA 4.0**; Details in `assets/vehicles/vox/LICENSE.md`.
+- Die Originaldateien (`.vox`/`.obj`) liegen nicht im Repository.
+
+## Eigene Fahrzeuge
+- Fahrrad: eigene Grafik (`tools/art/vehicles.py`) im Penzilla-Stil.
+
 ## Effekte (Bewertung, nicht im veröffentlichten Spiel)
 
 - Cooked FX – Cozy Chunky (The Cooked Works) wird geprüft; falls verwendet: „Effects: Cooked FX by The Cooked Works“ (freiwillig). Siehe [COOKED_FX_EVALUATION.md](docs/living_assets/COOKED_FX_EVALUATION.md).

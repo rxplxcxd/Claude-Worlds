@@ -651,6 +651,11 @@ func _run() -> void:
 	await _test_gameplay_polish()
 	await _test_world_council()
 	_test_social_life()
+	_test_dialog()
+	_test_council_seats()
+	_test_economy()
+	_test_vehicles()
+	_test_dev_tools()
 
 	print("")
 	print("Passed: %d  Failed: %d" % [_passed, _failed.size()])
@@ -1916,7 +1921,7 @@ func _test_interior_generator() -> void:
 				if not ok:
 					fails.append(key)
 				it.queue_free()
-	check(fails.is_empty(), "%d generated interiors (6 types, 8×7 … 50×50): no overlaps, every room reachable %s" % [n, str(fails.slice(0, 4))])
+	check(fails.is_empty(), "%d generated interiors (%d types, 8×7 … 50×50): no overlaps, every room reachable %s" % [n, InteriorGenerator.TYPES.size(), str(fails.slice(0, 4))])
 	var a := JSON.stringify(InteriorGenerator.generate("palace", Vector2i(40, 32), 7, 0.8))
 	check(a == JSON.stringify(InteriorGenerator.generate("palace", Vector2i(40, 32), 7, 0.8)), "generation is reproducible (same key, same interior)")
 	check(a != JSON.stringify(InteriorGenerator.generate("palace", Vector2i(40, 32), 8, 0.8)), "another seed gives another interior")
@@ -1926,6 +1931,33 @@ func _test_interior_generator() -> void:
 	var small := InteriorGenerator.generate("house", Vector2i(9, 8), 3, 0.5)
 	check(not small["rooms"].map(func(r): return r["kind"]).has("corridor") and small["rooms"].size() >= 2, "a small house: living room and back rooms, no corridor")
 	check(InteriorScene.layout_available(InteriorGenerator.key_for("house", Vector2i(12, 10), 1)), "generated interiors need only own art (work in every build)")
+	# every building of a settlement gets its interior from its real footprint, all floors valid
+	var data := SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json")
+	var bfails := []
+	var nb := 0
+	var floors := 0
+	for e in data.buildings:
+		var type := InteriorGenerator.type_for_building(str(e["type"]), e)
+		if type == "":
+			continue
+		nb += 1
+		var key := InteriorGenerator.key_for_building(type, e["footprint_v"], Building.footprint_spec(str(e["type"]), e), 1234, 0.6, int(e.get("storeys", 0)))
+		for f in int(InteriorScene.resolve(key).get("storeys", 1)):
+			floors += 1
+			var fl := InteriorScene.resolve(InteriorGenerator.with_floor(key, f))
+			if fl.is_empty() or not InteriorGenerator.unreachable_rooms(fl).is_empty():
+				bfails.append("%s f%d" % [e["id"], f])
+	check(nb >= 15 and floors > nb and bfails.is_empty(), "all %d settlement buildings get a generated interior from their footprint (%d floors incl. upper storeys) %s" % [nb, floors, str(bfails)])
+	# complex footprints: an L-shaped building becomes two wings joined by circulation
+	var lmask := {}
+	for y in 24:
+		for x in 30:
+			if not (x >= 14 and y < 12):
+				lmask[Vector2i(x, y)] = true
+	var shape := InteriorGenerator.shape_from_mask(lmask, Vector2i(30, 24))
+	var lkey := InteriorGenerator.key_for("office", Vector2i(30, 24), 5, 0.6, shape.get("wings", []), shape.get("courts", []))
+	var ll := InteriorScene.resolve(lkey)
+	check(shape.get("wings", []).size() >= 2 and not ll.is_empty() and InteriorGenerator.unreachable_rooms(ll).is_empty() and ll["rooms"].any(func(r): return r["kind"] in ["corridor", "hall"]), "an L-shaped footprint: %d wings, corridors, every room reachable" % shape.get("wings", []).size())
 
 
 ## Phase 5 – social life: relationships, families and children, groups,
@@ -2024,6 +2056,283 @@ func _test_social_life() -> void:
 	var res2 := LocalWorldClient.connect_to(auth, "plr_stranger").submit({"kind": "talk", "settlement_id": "stl_soc_auth", "payload": {"npc_id": target, "topic": "chat"}})
 	check(res.get("ok", false) and str(res.get("result", {}).get("line", "")) != "" and not res2.get("ok", true), "conversations are commands to the world authority: residents may talk, strangers are refused")
 	check(WorldAuthority.state_hash(recs[0]) != "" and recs[0].has("social"), "social state is part of the shared, hashed settlement state")
+
+
+## Dialogue system (docs/DIALOG_SYSTEM.md): rule-based, data-driven, context
+## dependent, no repetition, effects on the relationship.
+func _test_dialog() -> void:
+	print("[dialogue]")
+	var cfg := SettlementSim.load_config()
+	var data := SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json")
+	var day0 := 20800
+	var c := {"settlement_id": "stl_dlg_t", "npcs": NpcRoster.generate("stl_dlg_t", data.buildings, cfg.get("founding_population", {}).get("composition", [])), "resident_player_ids": ["plr_a"], "region_factors": {"food": 1.0, "water": 1.0, "energy": 1.0, "materials": 1.0}}
+	SettlementCore.ensure(c, cfg, day0)
+	var pid := "player:plr_a"
+	var npc: Dictionary = SettlementCore.alive_npcs(c).filter(func(r): return not SocialCore.is_child(r, day0, cfg))[1]
+	var d := DialogEngine.data()
+	check(d["nodes"].size() >= 12 and d["openers"].size() >= 6, "dialogue content is data (%d nodes, %d openers in data/dialog/dialog.json)" % [d["nodes"].size(), d["openers"].size()])
+	var ctx := DialogEngine.context(c, npc, pid, "Test", day0, cfg, 0.6, {"hour": 9})
+	var o1 := DialogEngine.opener(ctx)
+	check(o1 != "" and o1.contains(str(npc["name"]).get_slice(" ", 0)), "a stranger introduces themself (\"%s\")" % o1)
+	# context: place and time of day change what is said
+	var at_work: String = DialogEngine.answer(DialogEngine.context(c, npc, pid, "Test", day0, cfg, 0.5, {"hour": 10, "place": "work"}), "chat")["line"]
+	var evening: String = DialogEngine.answer(DialogEngine.context(c, npc, pid, "Test", day0, cfg, 0.5, {"hour": 20, "place": "home"}), "chat")["line"]
+	check(at_work != evening, "place and time of day shape the answer (\"%s\" / \"%s\")" % [at_work, evening])
+	# no repetition: the same topic on consecutive days never gives the same line twice in a row
+	var lines := []
+	for k in 8:
+		lines.append(SocialCore.talk(c, npc, pid, "Test", "chat", day0 + k, cfg, 0.8, {"hour": 15})["line"])
+	var repeats := 0
+	for k in range(1, lines.size()):
+		if lines[k] == lines[k - 1]:
+			repeats += 1
+	var distinct := {}
+	for l in lines:
+		distinct[l] = true
+	check(repeats == 0 and distinct.size() >= 3, "no repetition: 8 small talks, %d different lines, none twice in a row" % distinct.size())
+	# follow-ups: after an answer the related topics come first, the topic just answered not again
+	var r := SocialCore.talk(c, npc, pid, "Test", "chat", day0 + 9, cfg, 0.8, {"hour": 15})
+	check(not (r["next"] as Array).has("chat") and not (r["next"] as Array).is_empty(), "the conversation goes on with follow-up options (%s)" % str(r["next"]))
+	# a conflict changes the conversation: the person opens with it, an apology is offered first
+	var e := SocialCore.edge(c, npc["npc_id"], pid)
+	e["conflict"] = true
+	var cc := DialogEngine.context(c, npc, pid, "Test", day0 + 10, cfg, 0.6, {"hour": 15})
+	var opts := DialogEngine.options(cc)
+	check(opts.size() > 0 and opts[0] == "apologize" and not opts.has("compliment"), "after a quarrel: apologising is the first option, no compliments (%s; \"%s\")" % [str(opts), DialogEngine.opener(cc)])
+	SocialCore.talk(c, npc, pid, "Test", "apologize", day0 + 10, cfg, 0.6, {"hour": 15})
+	check(not bool(SocialCore.edge(c, npc["npc_id"], pid).get("conflict", false)), "an apology resolves the conflict")
+	# the dialogue runs through the world authority with follow-ups; unoffered topics are refused
+	var recs: Array = [{"settlement_id": "stl_dlg_auth", "template_path": "res://data/settlement_templates/founding_basic.json", "founder_player_id": "plr_f",
+		"resident_player_ids": ["plr_f"], "admin_player_ids": ["plr_f"], "founded_at_unix": 1795000000, "time_zone": {"name": "Test/CET", "offset_min": 60}}]
+	var auth := WorldAuthority.create(func(): return recs, func(): return 1795000000 + 3600, cfg)
+	auth.ensure_population(recs[0])
+	var target: String = recs[0]["npcs"][2]["npc_id"]
+	var cl := LocalWorldClient.connect_to(auth, "plr_f")
+	var a1 := cl.submit({"kind": "talk", "settlement_id": "stl_dlg_auth", "payload": {"npc_id": target, "topic": "chat", "name": "F"}})
+	var bad := cl.submit({"kind": "talk", "settlement_id": "stl_dlg_auth", "payload": {"npc_id": target, "topic": "keep_promise", "name": "F"}})
+	check(a1.get("ok", false) and not (a1["result"]["next"] as Array).is_empty() and not bad.get("ok", true), "the authority answers with follow-ups and refuses topics that are not on offer now")
+	# initiative: a friend greets you once a day, a stranger rarely, a rival never
+	var f: Dictionary = SettlementCore.alive_npcs(c)[2]
+	var fe := SocialCore.edge(c, f["npc_id"], pid)
+	if fe.is_empty():
+		SocialCore.talk(c, f, pid, "Test", "chat", day0, cfg, 0.8)
+		fe = SocialCore.edge(c, f["npc_id"], pid)
+	fe["kind"] = "friend"
+	check(SocialCore.wants_to_talk(c, f, pid, day0 + 30) == "friend" and SocialCore.wants_to_talk(c, f, pid, day0 + 30) == "", "a friend starts a conversation when you pass by – once a day")
+	fe["kind"] = "rival"
+	check(SocialCore.wants_to_talk(c, f, pid, day0 + 31) == "", "a rival does not")
+
+
+## Great Council Chamber seats (docs/WORLD_COUNCIL_INTERIORS.md): unique ids,
+## reservations per player, substitutes, persistence.
+func _test_council_seats() -> void:
+	print("[council seats]")
+	var ids := CouncilSeats.valid_ids()
+	check(ids.size() == 1182, "1182 delegate seats with unique ids (%d)" % ids.size())
+	var st := {}
+	var seat := "D03-2-010"
+	check(CouncilSeats.reserve(st, seat, "plr_a", 1) == "" and CouncilSeats.holder_of(st, seat) == "plr_a", "a free seat can be reserved")
+	check(CouncilSeats.reserve(st, seat, "plr_b", 2) != "", "a reserved seat cannot be taken by someone else")
+	check(CouncilSeats.reserve(st, "D03-2-011", "plr_a", 3) != "", "preview rule: one seat per player")
+	check(CouncilSeats.may_sit(st, seat, "plr_b", false) != "" and CouncilSeats.may_sit(st, seat, "plr_a", true) == "", "only the holder sits on a reserved seat")
+	check(CouncilSeats.set_substitute(st, seat, "plr_a", "plr_s", true, 4) == "" and CouncilSeats.may_sit(st, seat, "plr_s", false) == "" and CouncilSeats.may_sit(st, seat, "plr_s", true) != "", "a named substitute may sit while the holder is absent – not while present")
+	check(CouncilSeats.set_substitute(st, seat, "plr_x", "plr_y", true, 5) != "" and CouncilSeats.reserve(st, "X99", "plr_q", 6) != "", "only the holder names substitutes; unknown seats are refused")
+	check(CouncilSeats.release(st, seat, "plr_b") != "" and CouncilSeats.release(st, seat, "plr_a") == "" and CouncilSeats.holder_of(st, seat) == "", "only the holder releases a seat")
+	# persistence through the world save
+	var world: Node = get_node("/root/WorldState")
+	world.use_storage("user://test_world_seats.json", true)
+	check(world.council_seat_command("reserve", seat, "plr_a") == "", "reserve through the world state")
+	world.load_world()
+	check(CouncilSeats.holder_of(world.landmark_state(Landmarks.WORLD_COUNCIL), seat) == "plr_a", "the reservation survives saving and loading the world")
+	world.use_storage("user://test_world_state.json", false)
+
+
+## Phase 6 – economy (docs/ECONOMY_SYSTEM.md): exact bookkeeping, wages from
+## real shifts, prices from scarcity, businesses, player commands.
+func _test_economy() -> void:
+	print("[economy – phase 6]")
+	var cfg := SettlementSim.load_config()
+	var data := SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json")
+	var day0 := 20800
+	var mk := func(sid: String) -> Dictionary:
+		var r := {"settlement_id": sid, "npcs": NpcRoster.generate(sid, data.buildings, cfg.get("founding_population", {}).get("composition", [])), "resident_player_ids": ["plr_a"], "region_factors": {"food": 1.0, "water": 1.0, "energy": 1.0, "materials": 1.0}}
+		SettlementCore.ensure(r, cfg, day0)
+		return r
+	var a: Dictionary = mk.call("stl_eco_t")
+	var b: Dictionary = mk.call("stl_eco_t")
+	SettlementCore.day_step(a, data, cfg, day0, 60)
+	var m0 := EconomyCore.total_money(a)
+	var lowest_food := 1 << 30
+	var highest_food := 0
+	for d in range(1, 120):
+		SettlementCore.day_step(a, data, cfg, day0 + d, 60)
+		lowest_food = mini(lowest_food, int(a["economy"]["prices"]["food"]))
+		highest_food = maxi(highest_food, int(a["economy"]["prices"]["food"]))
+	for d in 120:
+		SettlementCore.day_step(b, data, cfg, day0 + d, 60)
+	var ec: Dictionary = a["economy"]
+	check(EconomyCore.total_money(a) == m0, "money is conserved: 120 days of wages, sales, imports, exports – the sum over all accounts incl. the outside world is unchanged")
+	check(JSON.stringify(a["economy"]) == JSON.stringify(b["economy"]), "the economy is deterministic (same seeds, same books)")
+	check(WorldAuthority.state_hash(a) != WorldAuthority.state_hash({"settlement_id": a["settlement_id"], "npcs": a["npcs"], "core": a["core"]}), "the economy is part of the shared, hashed settlement state")
+	var paid := 0
+	for k in ec["accounts"]:
+		if str(k).begins_with("hh:") and int(ec["accounts"][k]) > 0:
+			paid += 1
+	check(paid >= 8 and int(ec["stats"]["wages_day"]) > 0 and int(ec["stats"]["worried_households"]) == 0, "wages from the real shifts reach the households (%d households with savings, %s wages today, %d with money worries)" % [paid, EconomyCore.fmt(int(ec["stats"]["wages_day"])), int(ec["stats"]["worried_households"])])
+	var open := 0
+	var levels := 0
+	for bid in ec["businesses"]:
+		var bz: Dictionary = ec["businesses"][bid]
+		if bz["kind"] != "public":
+			open += 1 if bz["status"] == "open" else 0
+			levels += int(bz["level"])
+	check(open >= 8 and levels > open, "businesses sell, pay their staff and grow (%d open, %d expansions)" % [open, levels - open])
+	check(highest_food <= int(EconomyCore.cfg()["goods"]["food"]["base"]) * 2 and lowest_food >= int(EconomyCore.cfg()["goods"]["food"]["base"]) / 2, "food prices stay within bounds (%s … %s)" % [EconomyCore.fmt(lowest_food), EconomyCore.fmt(highest_food)])
+	# scarcity raises the price – at most 5 % a day – and the change is logged with its cause
+	var p0 := int(ec["prices"]["food"])
+	a["core"]["stocks"]["food"] = 5.0
+	SettlementCore.day_step(a, data, cfg, day0 + 120, 60)
+	var p1 := int(ec["prices"]["food"])
+	check(p1 > p0 and p1 <= int(ceil(p0 * 1.05)) + 1, "scarcity raises the price, at most 5 %% a day (%s → %s)" % [EconomyCore.fmt(p0), EconomyCore.fmt(p1)])
+	for d in range(121, 132):
+		a["core"]["stocks"]["food"] = 5.0
+		SettlementCore.day_step(a, data, cfg, day0 + d, 60)
+	check((a["core"]["events"] as Array).any(func(e): return e["kind"] == "price_change" and str(e.get("data", e).get("cause", "")) == "knapp"), "a strong price change is logged with its cause")
+	# public wages never fail: an empty community fund borrows, and repays later
+	ec["accounts"]["world"] = int(ec["accounts"]["world"]) + int(ec["accounts"]["settlement"])
+	ec["accounts"]["settlement"] = 0
+	var unpaid_before := (a["core"]["events"] as Array).filter(func(e): return e["kind"] == "quit_unpaid").size()
+	SettlementCore.day_step(a, data, cfg, day0 + 132, 60)
+	var debt1 := int(ec.get("debt", 0))
+	check(debt1 > 0 and (a["core"]["events"] as Array).filter(func(e): return e["kind"] == "quit_unpaid").size() == unpaid_before, "an empty community fund borrows so that public wages and water/energy are always paid")
+	var peak := debt1
+	for d in range(133, 230):
+		SettlementCore.day_step(a, data, cfg, day0 + d, 60)
+		peak = maxi(peak, int(ec.get("debt", 0)))
+	check(int(ec.get("debt", 0)) < peak and EconomyCore.total_money(a) == m0, "after refilling the stores the loan is paid back from the community's income, money is still conserved (peak %s, left %s)" % [EconomyCore.fmt(peak), EconomyCore.fmt(int(ec.get("debt", 0)))])
+	# a private business that cannot pay: its staff leave after 3 unpaid days
+	var c: Dictionary = mk.call("stl_eco_q")
+	SettlementCore.day_step(c, data, cfg, day0, 60)
+	var ecc: Dictionary = c["economy"]
+	ecc["businesses"]["bld_shop_smith"]["owner"] = "player:plr_x"
+	for d in range(1, 6):
+		ecc["accounts"]["world"] = int(ecc["accounts"]["world"]) + int(ecc["accounts"]["biz:bld_shop_smith"])
+		ecc["accounts"]["biz:bld_shop_smith"] = 0
+		SettlementCore.day_step(c, data, cfg, day0 + d, 60)
+	check((c["core"]["events"] as Array).any(func(e): return e["kind"] == "quit_unpaid" and e.get("data", e).get("building", "") == "bld_shop_smith"), "nobody works for nothing: after 3 unpaid days the staff of a broke private business quit")
+	# players: buying, working, founding, gifts – through the world authority
+	var recs: Array = [{"settlement_id": "stl_eco_auth", "template_path": "res://data/settlement_templates/founding_basic.json", "founder_player_id": "plr_f",
+		"resident_player_ids": ["plr_f"], "admin_player_ids": ["plr_f"], "founded_at_unix": 1795000000, "time_zone": {"name": "Test/CET", "offset_min": 60}}]
+	var now := [1795000000 + 3600 * 30]
+	var auth := WorldAuthority.create(func(): return recs, func(): return now[0], cfg)
+	auth.ensure_population(recs[0])
+	var cl := LocalWorldClient.connect_to(auth, "plr_f")
+	cl.submit({"kind": "talk", "settlement_id": "stl_eco_auth", "payload": {"npc_id": recs[0]["npcs"][1]["npc_id"], "topic": "chat"}})
+	var r0: Dictionary = recs[0]
+	var start := EconomyCore.balance(r0, "player:plr_f")
+	var buy := cl.submit({"kind": "buy", "settlement_id": "stl_eco_auth", "payload": {"building": "bld_shop_bakery", "item": "pastry"}})
+	check(buy.get("ok", false) and EconomyCore.balance(r0, "player:plr_f") == start - int(buy["result"]["price"]) and int(EconomyCore.inventory(r0, "plr_f").get("pastry", 0)) == 1, "buying: the price moves from the player to the bakery, the pastry is in the inventory")
+	var wrong := cl.submit({"kind": "buy", "settlement_id": "stl_eco_auth", "payload": {"building": "bld_shop_bakery", "item": "car"}})
+	var too_much := cl.submit({"kind": "buy", "settlement_id": "stl_eco_auth", "payload": {"building": "bld_trade_post", "item": "car"}})
+	check(not wrong.get("ok", true) and not too_much.get("ok", true), "a bakery sells no cars, and nobody buys without the money (%s)" % str(too_much.get("reason", "")))
+	var w1 := cl.submit({"kind": "work_shift", "settlement_id": "stl_eco_auth", "payload": {"building": "bld_farm_shop"}})
+	cl.submit({"kind": "work_shift", "settlement_id": "stl_eco_auth", "payload": {"building": "bld_farm_shop"}})
+	var w3 := cl.submit({"kind": "work_shift", "settlement_id": "stl_eco_auth", "payload": {"building": "bld_farm_shop"}})
+	check(w1.get("ok", false) and int(w1["result"]["pay"]) > 0 and not w3.get("ok", true), "a shift pays a wage (%s for 4 h); more than 8 hours a day are refused" % EconomyCore.fmt(int(w1.get("result", {}).get("pay", 0))))
+	var f1 := cl.submit({"kind": "found_business", "settlement_id": "stl_eco_auth", "payload": {"building": "bld_player_home", "kind": "backstube"}})
+	var f2 := cl.submit({"kind": "found_business", "settlement_id": "stl_eco_auth", "payload": {"building": "bld_player_home", "kind": "werkstatt"}})
+	var f3 := cl.submit({"kind": "found_business", "settlement_id": "stl_eco_auth", "payload": {"building": "bld_house_1", "kind": "werkstatt"}})
+	check(f1.get("ok", false) and not f2.get("ok", true) and not f3.get("ok", true) and r0["economy"]["businesses"]["bld_player_home"]["owner"] == "player:plr_f", "a player founds a business at home (start capital); a second one, or one in someone else's house, is refused")
+	var food_before := float(r0["core"]["stocks"]["food"])
+	cl.submit({"kind": "work_shift", "settlement_id": "stl_eco_auth", "payload": {"building": "bld_player_home"}})
+	var pos := cl.submit({"kind": "business_policy", "settlement_id": "stl_eco_auth", "payload": {"building": "bld_player_home", "key": "positions", "value": "1"}})
+	now[0] += 86400 * 2
+	cl.submit({"kind": "talk", "settlement_id": "stl_eco_auth", "payload": {"npc_id": recs[0]["npcs"][1]["npc_id"], "topic": "farewell"}})
+	var hb: Dictionary = r0["economy"]["businesses"]["bld_player_home"]
+	check(pos.get("ok", false) and float(hb["produced"].get("food", 0.0)) > 0.0, "the player's bakery bakes from the hours worked there and sells to the community store (%.1f rations)" % float(hb["produced"].get("food", 0.0)))
+	var pa := float(SocialCore.edge(r0, recs[0]["npcs"][1]["npc_id"], "player:plr_f").get("affinity", 0.0))
+	var g1 := cl.submit({"kind": "give_gift", "settlement_id": "stl_eco_auth", "payload": {"npc_id": recs[0]["npcs"][1]["npc_id"], "item": "pastry", "name": "F"}})
+	var g2 := cl.submit({"kind": "give_gift", "settlement_id": "stl_eco_auth", "payload": {"npc_id": recs[0]["npcs"][1]["npc_id"], "item": "pastry", "name": "F"}})
+	check(g1.get("ok", false) and float(SocialCore.edge(r0, recs[0]["npcs"][1]["npc_id"], "player:plr_f")["affinity"]) > pa and not g2.get("ok", true), "a bought pastry can be given away: the relationship warms, the gift is gone (\"%s\")" % str(g1.get("result", {}).get("line", "")))
+	var levy := cl.submit({"kind": "business_policy", "settlement_id": "stl_eco_auth", "payload": {"key": "levy", "value": "0.3"}})
+	var cl2 := LocalWorldClient.connect_to(auth, "plr_stranger")
+	var bad := cl2.submit({"kind": "buy", "settlement_id": "stl_eco_auth", "payload": {"building": "bld_shop_bakery", "item": "pastry"}})
+	check(levy.get("ok", false) and is_equal_approx(float(r0["economy"]["levy"]), 0.3) and not bad.get("ok", true), "the administration sets the community levy; non-residents cannot trade here")
+	# repairs use building materials
+	var dd: Dictionary = mk.call("stl_eco_m")
+	SettlementCore.day_step(dd, data, cfg, day0, 60)
+	for bid in dd["core"]["condition"]:
+		dd["core"]["condition"][bid] = 0.5
+	var m_before := float(dd["core"]["stocks"]["materials"])
+	SettlementCore.day_step(dd, data, cfg, day0 + 1, 60)
+	var used := float(dd["economy"]["stats"].get("materials_used", 0.0))
+	check(used > 0.0, "repairs use building materials from the workshop (%.1f units today)" % used)
+
+
+## Vehicles and traffic (docs/VEHICLES_AND_TRAFFIC.md).
+func _test_vehicles() -> void:
+	print("[vehicles and traffic]")
+	var cfg := SettlementSim.load_config()
+	var data := SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json")
+	var day0 := 20800
+	var r := {"settlement_id": "stl_veh_t", "npcs": NpcRoster.generate("stl_veh_t", data.buildings, cfg.get("founding_population", {}).get("composition", [])), "resident_player_ids": ["plr_a"], "region_factors": {"food": 1.0, "water": 1.0, "energy": 1.0, "materials": 1.0}}
+	SettlementCore.ensure(r, cfg, day0)
+	for d in 30:
+		SettlementCore.day_step(r, data, cfg, day0 + d, 60)
+	var cells := Traffic.road_cells(data)
+	var g := Traffic.road_grid(data, cells)
+	var items := StreetPlanner.new(data).plan()
+	var day := day0 + 29
+	var p1 := Traffic.plan(r, data, cells, g, day, items, 60)
+	var p2 := Traffic.plan(r, data, cells, g, day, items, 60)
+	check(not p1.is_empty() and JSON.stringify(p1) == JSON.stringify(p2), "traffic is planned deterministically from the settlement state (%d trips today)" % p1.size())
+	var on_road := true
+	for trip in p1:
+		for leg in trip["legs"]:
+			for c in leg:
+				on_road = on_road and cells.has(c)
+	check(on_road, "every trip drives on road cells only")
+	check(p1.any(func(t): return str(t["kind"]).begins_with("bus")) and p1.any(func(t): return t["kind"] == "mail_van" or posmod(day + 4, 7) in [0]), "the village bus runs through the bus stop; the mail van comes on working days")
+	var cars := Traffic.private_cars(r, data, cells)
+	r["economy"]["accounts"].keys().filter(func(k): return str(k).begins_with("hh:")).map(func(k): r["economy"]["accounts"][k] = 0)
+	var poor := Traffic.private_cars(r, data, cells)
+	check(cars.size() >= 1 and poor.is_empty(), "households own a car only when they can afford it (%d cars; none without savings)" % cars.size())
+	# emergencies: a fire today sends the fire engine (with flashing lights) to the building
+	r["core"]["events"].append({"t": SettlementCore.day_start_utc(day, 60), "kind": "fire", "npc": "", "data": {"building": "bld_house_2", "contained": true}})
+	var p3 := Traffic.plan(r, data, cells, g, day, items, 60)
+	var fire: Array = p3.filter(func(t): return t["kind"] == "fire_truck")
+	check(fire.size() == 1 and bool(fire[0].get("lights", false)) and (fire[0]["legs"][0] as Array).back() == Traffic.road_near(cells, data.buildings.filter(func(b): return b["id"] == "bld_house_2")[0]), "a fire sends the fire engine with flashing lights to the burning house")
+	# a trip's position is a function of time: it moves along, waits, and ends
+	var bus: Dictionary = p1.filter(func(t): return str(t["kind"]).begins_with("bus"))[0]
+	var a := Traffic.trip_state(bus, float(bus["t0"]) + 1.0, 220.0, 0.2)
+	var b := Traffic.trip_state(bus, float(bus["t0"]) + 3.0, 220.0, 0.2)
+	var e := Traffic.trip_state(bus, float(bus["t0"]) + 3600.0, 220.0, 0.2)
+	check(a["moving"] and Vector2(a["pos"]).distance_to(b["pos"]) > 300.0 and e["done"], "vehicles move along their route at their speed and finish the trip")
+	# vehicles: 4 directions from 2 sprites (front/back, mirrored)
+	var v := Vehicle.create("car1_red")
+	v.set_heading(Vector2(1, 0.57))
+	var f1: bool = v._body.flip_h
+	var s1 := v._side
+	v.set_heading(Vector2(-1, -0.57))
+	var s2 := v._side
+	v.set_heading(Vector2(-1, 0.57))
+	var f3: bool = v._body.flip_h
+	check(s1 == "front" and s2 == "back" and not f1 and f3, "a vehicle shows the right side for each of the four road directions")
+	v.free()
+
+
+## Developer test world (docs/DEV_TOOLS.md): locked by default, only the code
+## hash is stored, tools only work in the separate test world.
+func _test_dev_tools() -> void:
+	print("[developer test world]")
+	var was := bool(LocalProfile.get_setting("dev_unlocked", false))
+	LocalProfile.settings["dev_unlocked"] = false
+	var c := DevTools.cfg()
+	check(c.has("code_sha256") and not c.has("code") and str(c["code_sha256"]).length() == 64, "only a salted SHA-256 hash of the owner's code is in the repository")
+	check(not DevTools.check_code("") and not DevTools.check_code("WRONGCOD") and not DevTools.unlock("12345678") and not DevTools.is_unlocked(), "wrong codes are refused; locked by default")
+	check(not DevTools.in_dev_world() and DevTools.warp(3600.0, null) == "Nur in der Testwelt." and DevTools.set_all_buildings(null, "01_neu") == "Nur in der Testwelt.", "outside the test world no tool changes anything (time warp, building states)")
+	check(DevTools.dev_path() != WorldState.DEFAULT_SAVE_PATH, "the test world has its own save, separate from the real world")
+	LocalProfile.settings["dev_unlocked"] = was
 
 
 static func t0_social(day: int) -> int:

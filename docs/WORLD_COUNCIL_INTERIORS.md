@@ -19,8 +19,14 @@ Die Daten liegen in `data/landmarks/concordium_interiors.json` (Bezugsrahmen: Me
   - **1182 Delegiertenplätze** in 16 konzentrischen Reihen um die Orchestra.
   - Jeder Platz ist zum **Rostrum** gedreht. Dahinter steht das **Präsidium** vor der Nordwand mit Säulen, Statuen, Wandgemälden, Reliefs und Flaggen.
   - 3 Radialgänge und ein Ringumgang (Diazoma) auf halber Höhe.
-- **Sitzplatz-Grundlage für Phase 10** (nicht umgesetzt):
-  - Jeder Platz hat eine eindeutige ID `D<Reihe>-<Sektor>-<Nr.>`, Reihe, Sektor, Position und Zugangspunkt.
+- **Sitzplätze (seit 0.11.0, `scripts/landmark/council_seats.gd`):**
+  - Jeder der **1182** Plätze hat eine eindeutige ID `D<Reihe>-<Sektor>-<Nr.>`, Reihe, Sektor, Position und Zugangspunkt.
+  - **Hinsetzen:** am Zugangspunkt „Hinsetzen“ wählen. Die Figur setzt sich mit Blick zum Rostrum; Bewegen steht wieder auf.
+  - **Reservierung:** Sie gehört einer Person (Spieler oder später Delegierte:r). Sie wird dauerhaft im Landmarkenzustand gespeichert (`seats[seat_id] = {holder, substitutes, since, by, rule, history}`) und bleibt nach Verlassen und erneutem Betreten erhalten. Reservierte Plätze sind eingefärbt.
+  - Andere können sich nicht auf reservierte Plätze setzen.
+  - **Vertretung:** Der Inhaber benennt Vertretungen (`add_substitute`). Eine Vertretung darf den Platz nutzen, solange der Inhaber nicht anwesend ist.
+  - Befehle laufen über `WorldState.council_seat_command` (reserve/release/add_substitute/remove_substitute), mit Protokoll – im Mehrspieler serverseitig (Phase 12).
+  - **Wer welchen Platz bekommt, wird nicht hier entschieden:** Bis die Institutionen der Welt Sitze vergeben (Phase 10, nach Nation/Resolution), gilt die Vorschau-Regel „ein selbst reservierter Platz je Spieler“ (`preview_self_reservation`).
   - Sitzordnung nach Nationen, Abstimmungen und Protokolle folgen mit dem Ratssystem.
 - **Galerie:** echte begehbare Ebene, 4 Kacheln über dem Saalboden, mit Boden, Brüstung, Kante und Kollision.
   - West- und Ostgalerie entlang der Seitenwände, Südgalerie in zwei Hälften beiderseits des Portals.

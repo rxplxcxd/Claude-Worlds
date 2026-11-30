@@ -341,6 +341,11 @@ func refresh_card(sim: SettlementSim, t: int, building_names: Dictionary, line :
 	var acts: Array = []
 	for topic in options:
 		acts.append({"id": "talk:" + str(topic), "label": DialogEngine.label(str(topic))})
+	# gifts the player carries (Phase 6: bought goods)
+	var inv := EconomyCore.inventory(sim.record, LocalProfile.player_id)
+	for item in inv:
+		if bool(EconomyCore.cfg()["items"].get(item, {}).get("gift", false)):
+			acts.append({"id": "gift:" + str(item), "label": "Schenken: " + str(EconomyCore.cfg()["items"][item]["label"])})
 	acts.append({"id": "talk:farewell", "label": DialogEngine.label("farewell")})
 	_interactable.actions = acts
 

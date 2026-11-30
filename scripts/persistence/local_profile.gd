@@ -15,6 +15,10 @@ var settings: Dictionary = {
 	"show_debug": false,
 	"graphics_profile": "auto",
 	"time_speed": 1.0,
+	# developer test world (docs/DEV_TOOLS.md) – owner only, unlocked by code
+	"dev_unlocked": false,
+	"dev_world": false,
+	"dev_time_offset": 0.0,
 }
 var saved_game_minutes: float = -1.0
 ## The player's character appearance (CharacterCatalog format). Empty until

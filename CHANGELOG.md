@@ -2,6 +2,89 @@
 
 Format angelehnt an „Keep a Changelog“. Versionen folgen `application/config/version` in `project.godot`.
 
+## [0.13.0] – Fahrzeuge und Verkehr (30.11.2026)
+Produktversion bleibt **v0.1**. Auf Wunsch des Projektinhabers ([VEHICLES_AND_TRAFFIC.md](docs/VEHICLES_AND_TRAFFIC.md)).
+
+### Hinzugefügt
+- **Fahrzeuge aus drei Quellen:**
+  - Penzilla City Builder, mit Rad- und Blaulicht-Animationen,
+  - theodd1in Voxel Vehicles (CC BY-SA 4.0, mit eigenem Renderer im Penzilla-Stil gerendert, Lizenz und Bearbeitung dokumentiert),
+  - eigenes Fahrrad.
+- **Verkehr aus dem Siedlungszustand:**
+  - Ortsbus alle 10 Minuten,
+  - Lkw des Handelspostens, Pritschen-Lkw, Tankwagen, Post, Müllabfuhr, Eiswagen am Wochenende, Streifenwagen,
+  - Löschfahrzeug und Rettungswagen nach Bränden und Unfällen,
+  - Privatautos der Haushalte, die sich eins leisten können (geparkt, mit Erledigungen über den Tag).
+- **Selbst fahren:** Auto und Fahrrad kaufen, einsteigen, fahren, aussteigen; der Parkplatz bleibt gespeichert.
+- **Asset-Pipeline:** Voxel-Import (`tools/art/voxel.py`, `tools/art/voxel_vehicles.py`).
+- **Entwickler-Testwelt** (nur für den Projektinhaber, [DEV_TOOLS.md](docs/DEV_TOOLS.md)):
+  - per Code freigeschaltet, im Repository nur der Hash,
+  - getrennter Spielstand mit eigener Uhr,
+  - Zeit vorspulen bis 5 Jahre (echte Tagesschritte),
+  - Gebäudezustände setzen (neu bis ausgebrannt),
+  - Versorgung, Geld, Einwohner und Brände steuern.
+
+### Behoben
+- Neuzugezogene konnten denselben Vornamen wie jemand im Ort bekommen.
+
+### Tests
+- 7 neue Tests für Fahrzeuge und Verkehr, 4 für die Entwickler-Testwelt.
+
+## [0.12.0] – Phase 6: Wirtschaft (30.11.2026)
+Produktversion bleibt **v0.1**. Freigegeben durch den Projektinhaber am 30.11.2026 ([ECONOMY_SYSTEM.md](docs/ECONOMY_SYSTEM.md)).
+
+### Hinzugefügt
+- **Geld und Buchführung:** Kredit (Kr) in ganzzahligen Cent, doppelte Buchführung. Die Geldmenge bleibt exakt erhalten; alles ist deterministisch und Teil des Siedlungszustands.
+- **Löhne aus den echten Schichten:** Funktion, Fähigkeit, Lohnniveau; Lohnfortzahlung bei Krankheit; Gemeinschaftsabgabe (Vorstufe der Steuern).
+- **Betriebe:** Verkauf an das Gemeindelager, Läden mit Marge, Wachstum in Stufen, Schwierigkeiten, Schließung. Unbezahlte Beschäftigte kündigen.
+- **Preise aus Knappheit:** höchstens ±5 % am Tag; starke Änderungen werden mit Ursache protokolliert.
+- **Ketten:**
+  - Baumaterial (Werkstatt → Reparaturen),
+  - Werkzeug (Schmiede → Produktivität).
+- **Import und Export** über den Handelsposten.
+- **Gemeindekasse:** Grundsicherung; Gemeindekredit, damit öffentliche Löhne und Wasser/Energie nie ausfallen.
+- **Für Spieler:**
+  - kaufen (Gebäck, Blumen, Werkzeugkiste, Fahrrad, Kleinwagen),
+  - Schichten arbeiten,
+  - eigenen Betrieb zu Hause gründen (Backstube, Heimwerkstatt, Kleine Schmiede) mit Stellen, Lohnniveau und Entnahme,
+  - Geschenke machen.
+- **Bedienung:** Betriebskarten, Wirtschaftsübersicht im Gemeindehaus, Guthaben in der Anzeige.
+- **Gespräche:** „Über Preise reden“, „Wie kommst du zurecht?“.
+- **Werkzeug:** `tools/sim/economy_analysis.tscn`.
+
+### Geändert
+- Der Handelsposten importiert nur noch, solange die Vorräte unter 30 Tagen liegen (Importe kosten jetzt Geld).
+- Die Schmiede stellt Werkzeug her statt Lebensmittel.
+- Reparaturen brauchen Baumaterial.
+- Der Wohlstand für Innenräume kommt aus den Ersparnissen.
+- Geldsorgen und Ersparnisse beeinflussen den Zuzug.
+
+### Tests
+- 19 neue Tests für Phase 6.
+
+## [0.11.1] – Dialogsystem, generierte Innenräume für alle Gebäude, Ratsplätze, Kamera-Fix, Updates (30.11.2026)
+Produktversion bleibt **v0.1**.
+
+### Hinzugefügt
+- **Dialogsystem** ([DIALOG_SYSTEM.md](docs/DIALOG_SYSTEM.md)): regelbasiert und datengetrieben, ohne KI.
+  - Eröffnung, bis zu 5 Optionen, Antworten mit Folgeoptionen.
+  - Kontext: Beziehung, Erinnerungen, Stimmung, Bedürfnisse, Ziele, Beruf, Ort, Tageszeit, Neuigkeiten, Versprechen, Konflikte.
+  - Keine Wiederholung (die letzten 4 Sätze je Thema), wechselnde Optionen. Bekannte sprechen dich von sich aus an.
+- **Innenraumgenerator v2 für alle Siedlungsgebäude:** nach dem echten Grundriss (L/U/T-Formen → Flügel), Flure, Treppenhäuser, Obergeschosse, Palast mit Innenhof. Der Schlüssel wird je Gebäude gespeichert.
+- **Großer Ratssaal:** hinsetzen, Platz reservieren und freigeben (dauerhaft), Vertretungen.
+- **Updates ohne Cache-Leeren:** Build-ID in Seite und Service Worker, Seite zuerst aus dem Netz, alte Caches werden gelöscht.
+
+### Behoben
+- **Concordium:** Beim Betreten eines Innenraums erschien der Globus, und nach dem Verlassen klebte die Kamera.
+  - Ursache: Der Globus wurde nie ausgeblendet; ein Skriptfehler verhinderte das. Außerdem wurde die Kamera nach dem Umhängen nicht wieder aktiv.
+  - Jetzt: Der Globus wird beim Betreten ausgeblendet, die Szenen-Kamera wird aktiviert, und nach dem Verlassen wird die Außenkamera wiederhergestellt.
+- **Gespräche:** Antworten wechselten nur zwischen zwei Sätzen, Optionen waren immer dieselben fünf, und Vertrauen wuchs durch Gespräche nicht.
+- **CI:** Die Treppen-Aktionen verwiesen auf einen nicht vorhandenen Clip.
+
+### Tests
+- Neu: Dialog (10), Ratsplätze (10), Generator für alle Siedlungsgebäude und L-Grundriss (2).
+- Angepasst: Gesprächstests auf die Dialog-Engine.
+
 ## [0.11.0] – Türen und Durchscheinen, Phase 5: Social Life (25.11.2026)
 Produktversion bleibt **v0.1**.
 

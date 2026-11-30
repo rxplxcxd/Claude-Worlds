@@ -156,6 +156,24 @@ func _load_states(now: int) -> void:
 		_normalise(states[id])
 
 
+## Developer time warp (docs/DEV_TOOLS.md): every day step runs on the
+## macro layer (exactly like an absence), the micro routine restarts one
+## day before t – a long jump costs ~15 ms per day instead of a full replay.
+func fast_forward(t: int) -> Array:
+	var events := []
+	if t - simulated_at > MICRO_WINDOW_S:
+		events = macro_until(t - MICRO_WINDOW_S)
+		_rebuild_roster()
+		states = {}
+		simulated_at = t - MICRO_WINDOW_S
+		for r in roster:
+			var id: String = r["npc_id"]
+			states[id] = NpcBrain.initial_state(r, simulated_at, _ctx[id]["home"])
+			_normalise(states[id])
+	events.append_array(advance_to(t))
+	return events
+
+
 ## Macro-only progression (all day steps whose day began at or before t).
 func macro_until(t: int) -> Array:
 	var off := offset_min()

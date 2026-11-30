@@ -32,13 +32,13 @@
    "label": "Kochen",
    "clip": "use",
    "toast": "Ein einfaches Essen auf dem alten Herd.",
-   "note": "Zutaten und Vorräte folgen mit der Wirtschaft (Phase 6)."
+   "note": "Einkaufen und Arbeiten gehen über die Karte des Betriebs."
   },
   "fridge": {
    "label": "Öffnen",
    "clip": "use",
    "toast": "Der Kühlschrank ist fast leer.",
-   "note": "Einkaufen und Vorräte folgen mit der Wirtschaft (Phase 6)."
+   "note": "Einkaufen und Arbeiten gehen über die Karte des Betriebs."
   },
   "inspect_crate": {
    "label": "Durchsehen",
@@ -49,13 +49,13 @@
    "label": "Ansehen",
    "clip": "look_at",
    "toast": "Du siehst dir die Waren an.",
-   "note": "Einkaufen und Preise folgen mit der Wirtschaft (Phase 6)."
+   "note": "Einkaufen und Arbeiten gehen über die Karte des Betriebs."
   },
   "counter": {
    "label": "An die Theke",
    "clip": "greet",
    "toast": "Du stellst dich an die Theke.",
-   "note": "Kaufen und Verkaufen folgen mit der Wirtschaft (Phase 6)."
+   "note": "Einkaufen und Arbeiten gehen über die Karte des Betriebs."
   },
   "forge": {
    "label": "Wärmen",
@@ -181,13 +181,13 @@
    "label": "Ansehen",
    "clip": "look_at",
    "toast": "Im Ofen glüht die Holzkohle.",
-   "note": "Backen und Verkaufen folgen mit der Wirtschaft (Phase 6)."
+   "note": "Einkaufen und Arbeiten gehen über die Karte des Betriebs."
   },
   "craft": {
    "label": "Arbeiten",
    "clip": "use",
    "toast": "Du prüfst das Werkzeug.",
-   "note": "Herstellen folgt mit der Wirtschaft (Phase 6)."
+   "note": "Einkaufen und Arbeiten gehen über die Karte des Betriebs."
   },
   "work": {
    "label": "Arbeiten",
@@ -215,7 +215,7 @@
    "label": "Ansehen",
    "clip": "look_at",
    "toast": "Du siehst dir die Auslage an.",
-   "note": "Einkaufen und Preise folgen mit der Wirtschaft (Phase 6)."
+   "note": "Einkaufen und Arbeiten gehen über die Karte des Betriebs."
   },
   "ask": {
    "label": "Fragen",

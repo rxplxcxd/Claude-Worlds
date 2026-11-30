@@ -1,0 +1,7 @@
+{
+ "_comment": "Developer test world (docs/DEV_TOOLS.md). Only the SALTED HASH of the owner's unlock code is stored here – never the code itself. Unlock: Menü → tap the version line 7 times → enter the code. Everything the tools change happens in a separate test world (user://dev_world.json) with its own clock offset; the real world is never touched.",
+ "salt": "fd0739d094307b63",
+ "code_sha256": "24a8004db3f930efcabc87bbe96c3513ce9bfa303804a86126c42fe2f9da34b3",
+ "dev_world_path": "user://dev_world.json",
+ "days_per_year_hint": "data/sim/living_world.json demography.days_per_year"
+}

@@ -90,7 +90,7 @@
      0.3
     ],
     "action": "sleep",
-    "upgrade": "Ein richtiges Bett gibt es später zu kaufen (Wirtschaft, Phase 6)."
+    "upgrade": "Möbel kaufen und einrichten folgt mit Phase 7 (Eigentum & Bau)."
    },
    {
     "item": "crate",
@@ -289,7 +289,7 @@
      4.25
     ],
     "action": "cook",
-    "upgrade": "Eine neue Küche kann später gekauft und eingebaut werden (Phase 6/7)."
+    "upgrade": "Eine neue Küche einbauen folgt mit Phase 7 (Eigentum & Bau)."
    },
    {
     "item": "fridge",

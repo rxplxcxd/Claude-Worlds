@@ -103,6 +103,12 @@ static func building_types(record: Dictionary, data: SettlementData) -> Dictiona
 	var out := {}
 	for b in data.buildings:
 		out[b.get("id", "")] = b.get("type", "")
+	# Phase 6: a player's own business works like a small workplace
+	var biz: Dictionary = record.get("economy", {}).get("businesses", {})
+	for bid in biz:
+		var bz: Dictionary = biz[bid]
+		if str(bz.get("owner", "")).begins_with("player:") and bz.get("status", "") != "closed" and out.has(bid):
+			out[bid] = "home_business_" + str(EconomyCore._spec(bz).get("produces", "food"))
 	return out
 
 
@@ -326,17 +332,32 @@ static func day_step(record: Dictionary, data: SettlementData, cfg: Dictionary, 
 	var cons: Dictionary = sup.get("consumption_per_person", {})
 	var region: Dictionary = record.get("region_factors", {})
 	var soil := float(region.get("food", 1.0))
+	# hours per building (economy: who produced, who is paid)
+	var hours_by_bid := {}
+	for id in roster["shifts"]:
+		var shb: Array = roster["shifts"][id]
+		hours_by_bid[str(shb[2])] = float(hours_by_bid.get(str(shb[2]), 0.0)) + float(int(shb[1]) - int(shb[0])) / 3600.0
+	# shops that bake or sell food (the smithy makes tools – Phase 6)
+	var food_shop_hours := 0.0
+	for bid0 in hours_by_bid:
+		if str(models.get(types.get(bid0, ""), {}).get("function", "")) == "laden" and _business_of(data, bid0) != "smith":
+			food_shop_hours += float(hours_by_bid[bid0])
+	var tools_f := EconomyCore.tool_factor(record)
+	var food_own := _farm_output(float(hours_by_fn.get("lebensmittel", 0.0)), sup) * soil * tools_f + food_shop_hours * float(sup.get("food_per_shop_hour", 0.2))
+	# the trade post imports food only while the stores are not well filled (Phase 6: imports cost money)
+	var food_days_now := float(core["stocks"].get("food", 0.0)) / maxf(1.0, float(alive_npcs(record).size() + record.get("resident_player_ids", []).size()))
+	var food_import := float(hours_by_fn.get("handel", 0.0)) * float(sup.get("food_per_trade_hour", 0.35)) if food_days_now < 30.0 else 0.0
 	var prod := {
-		"food": _farm_output(float(hours_by_fn.get("lebensmittel", 0.0)), sup) * soil
-			+ float(hours_by_fn.get("handel", 0.0)) * float(sup.get("food_per_trade_hour", 0.35))
-			+ float(hours_by_fn.get("laden", 0.0)) * float(sup.get("food_per_shop_hour", 0.2)),
+		"food": food_own + food_import,
 		"water": float(sup.get("water_capacity_per_day", 60)) * float(region.get("water", 1.0)) * _uptime(cov.get("wasser", 0.0), roster["on_call"], types, "water_works", sup),
 		"energy": float(sup.get("energy_capacity_per_day", 55)) * float(region.get("energy", 1.0)) * _uptime(cov.get("energie", 0.0), roster["on_call"], types, "energy_station", sup),
 	}
 	var stocks: Dictionary = core["stocks"]
 	var cap: Dictionary = sup.get("storage_days", {})
+	var served := {}
 	for k in ["food", "water", "energy"]:
 		var before := float(stocks.get(k, 0.0))
+		served[k] = minf(before + float(prod[k]), float(cons.get(k, 1.0)) * people)
 		var after := clampf(before + float(prod[k]) - float(cons.get(k, 1.0)) * people, 0.0, float(cap.get(k, 30)) * maxi(1, people))
 		stocks[k] = snappedf(after, 0.01)
 		stats[k + "_prod"] = snappedf(float(prod[k]), 0.01)
@@ -348,6 +369,9 @@ static func day_step(record: Dictionary, data: SettlementData, cfg: Dictionary, 
 			events.append(_ev(t, "shortage_end", "", {"resource": k}))
 		stats[k + "_short"] = short
 
+	# 6b. economy (Phase 6): wages, sales, prices, trade, businesses
+	EconomyCore.day_step(record, data, cfg, day, t, roster, types, {"prod": {"food_own": food_own, "food_import": food_import}, "served": served, "hours_by_bid": hours_by_bid}, events)
+
 	# 7. maintenance and building condition (→ Living Assets wear)
 	var condition: Dictionary = core["condition"]
 	var abandoned: bool = record["lifecycle"].get("status", "active") == "abandoned"
@@ -356,7 +380,11 @@ static func day_step(record: Dictionary, data: SettlementData, cfg: Dictionary, 
 	bids.sort()
 	for bid in bids:
 		condition[bid] = snappedf(maxf(0.0, float(condition.get(bid, 1.0)) - decay), 0.0001)
-	var repair := float(hours_by_fn.get("bau", 0.0)) * float(sup.get("repair_per_builder_hour", 0.012)) * float(region.get("materials", 1.0))
+	var repair := float(hours_by_fn.get("bau", 0.0)) * float(sup.get("repair_per_builder_hour", 0.012)) * float(region.get("materials", 1.0)) * tools_f
+	var deficit := 0.0
+	for bid in bids:
+		deficit += 1.0 - float(condition[bid])
+	repair = EconomyCore.use_materials(record, minf(repair, deficit))      # repairs need building materials (Phase 6)
 	while repair > 0.0001 and not bids.is_empty():
 		var worst: String = bids[0]
 		for bid in bids:
@@ -522,6 +550,15 @@ static func _pool(record: Dictionary) -> Array:
 	return out
 
 
+static func _business_of(data: SettlementData, bid: String) -> String:
+	if data == null:
+		return ""
+	for e in data.buildings:
+		if str(e["id"]) == bid:
+			return str(e.get("business", ""))
+	return ""
+
+
 static func _first_of_type(types: Dictionary, ty: String) -> String:
 	var ids: Array = types.keys()
 	ids.sort()
@@ -575,6 +612,12 @@ static func attractiveness(record: Dictionary, cfg: Dictionary) -> float:
 			a -= 0.15   # production below consumption: stocks are shrinking
 	var cov: Dictionary = record.get("core", {}).get("coverage", {})
 	a += 0.15 * float(cov.get("medizin", 0.0)) + 0.1 * float(cov.get("notfall", 0.0)) + 0.1 * float(cov.get("handel", 0.0))
+	# Phase 6: people move where one can make a living
+	var es: Dictionary = record.get("economy", {}).get("stats", {})
+	if not es.is_empty():
+		var hh := maxf(1.0, float(alive_npcs(record).size()) / 2.5)
+		a -= 0.3 * minf(1.0, float(es.get("worried_households", 0)) / hh)
+		a += 0.1 * clampf((float(es.get("avg_savings_days", 20.0)) - 20.0) / 40.0, -1.0, 1.0)
 	return clampf(a, 0.0, 1.0)
 
 
@@ -590,7 +633,10 @@ static func _vacancy(record: Dictionary, data: SettlementData, cfg: Dictionary, 
 			var m: Dictionary = models.get(types[bid], {})
 			if str(m.get("function", "")) != fn or bid == str(r.get("employment", {}).get("dismissed_from", "")):
 				continue
-			if staff_of(record, bid).size() < target_staff(m):
+			var want := target_staff(m)
+			if bool(m.get("player_business", false)):
+				want = int(record.get("economy", {}).get("businesses", {}).get(bid, {}).get("positions", 0))
+			if staff_of(record, bid).size() < want:
 				return bid
 	return ""
 
@@ -630,7 +676,10 @@ static func new_settler(record: Dictionary, data: SettlementData, cfg: Dictionar
 	var types := building_types(record, data)
 	if job != "":
 		role = role_for_function(str(models.get(types.get(job, ""), {}).get("function", "")))
-	var rec := NpcRoster.make_identity(sid, n, role, job, home, rng)
+	var taken := {}                     # newcomers get a first name nobody here has
+	for r0 in alive_npcs(record):
+		taken[str(r0.get("name", "")).get_slice(" ", 0)] = true
+	var rec := NpcRoster.make_identity(sid, n, role, job, home, rng, taken)
 	var ar: Array = cfg.get("demography", {}).get("arrival_age", [18, 45])
 	NpcBrain.ensure_profile(rec, cfg, 0)
 	rec["alive"] = true

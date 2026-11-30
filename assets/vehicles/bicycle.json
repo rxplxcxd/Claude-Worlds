@@ -1,0 +1,66 @@
+{
+ "_comment": "Own art (tools/art/vehicles.py). anchor = ground centre of the bicycle in file pixels; files are at source scale x 0.5 (like assets/penzilla).",
+ "file_scale": 0.5,
+ "files": {
+  "bicycle_red_front.png": {
+   "anchor": [
+    31.9,
+    47.4
+   ],
+   "size": [
+    64,
+    61
+   ]
+  },
+  "bicycle_red_back.png": {
+   "anchor": [
+    31.9,
+    55.0
+   ],
+   "size": [
+    64,
+    69
+   ]
+  },
+  "bicycle_teal_front.png": {
+   "anchor": [
+    31.9,
+    47.4
+   ],
+   "size": [
+    64,
+    61
+   ]
+  },
+  "bicycle_teal_back.png": {
+   "anchor": [
+    31.9,
+    55.0
+   ],
+   "size": [
+    64,
+    69
+   ]
+  },
+  "bicycle_yellow_front.png": {
+   "anchor": [
+    31.9,
+    47.4
+   ],
+   "size": [
+    64,
+    61
+   ]
+  },
+  "bicycle_yellow_back.png": {
+   "anchor": [
+    31.9,
+    55.0
+   ],
+   "size": [
+    64,
+    69
+   ]
+  }
+ }
+}

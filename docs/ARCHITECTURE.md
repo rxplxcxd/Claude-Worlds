@@ -2,6 +2,8 @@
 
 Legende: **[IMPLEMENTIERT]** in Phase 1 vorhanden und getestet · **[GEPLANT]** konzeptionell festgelegt · **[OFFEN]** noch zu entscheiden.
 
+> Langfristige Planung für Immersion und lebendige Welt (Audio, Wetter, Jahreszeiten, Ökosysteme, Verkehr, Chronik, Ereignisarchitektur, Asset-Pipeline, Entwickler-Testwelt): [IMMERSION_AND_LIVING_WORLD_MASTERPLAN.md](IMMERSION_AND_LIVING_WORLD_MASTERPLAN.md).
+
 ## 1. Leitprinzipien
 
 1. **Daten ≠ Darstellung.** Weltzustand liegt in reinen Datenklassen/JSON (`SettlementData`), Szenen bauen sich daraus auf. Dieselben Daten können später aus Firestore oder vom Simulationsserver kommen.

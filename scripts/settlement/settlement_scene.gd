@@ -177,6 +177,12 @@ func _build_props() -> void:
 		var p := Prop.new()
 		p.setup(data.props[i], GroundLayer._hash(i, 99))
 		objects.add_child(p)
+		if data.props[i].has("decor_of"):
+			data.props[i]["_spawned"] = true
+			var of := str(data.props[i]["decor_of"])
+			if not _decor_nodes.has(of):
+				_decor_nodes[of] = []
+			(_decor_nodes[of] as Array).append(p)
 	_build_street_furniture()
 	_plant_crops()
 	_scatter_vegetation()
@@ -250,8 +256,12 @@ func _scatter_vegetation() -> void:
 			blocked[cell] = true
 			var p := Prop.new()
 			var g := Vector2(x + rng.randf_range(0.25, 0.75), y + rng.randf_range(0.25, 0.75))
-			p.setup({"kind": spec.get("kind", "tree"), "grid_v": g}, rng.randf())
+			var k := str(spec.get("kind", "tree"))
+			if k == "tree":
+				k = DecorPlanner.climate_tree(record, rng.randf())     # palms in the south, pines in the north
+			p.setup({"kind": k, "grid_v": g}, rng.randf())
 			objects.add_child(p)
+			_scatter_nodes[cell] = p
 			placed += 1
 
 
@@ -859,6 +869,8 @@ func _eco_action(bid: String, action_id: String) -> void:
 # --- property and construction (Phase 7, docs/CONSTRUCTION_SYSTEM.md) ------------
 
 var _build_mode: BuildMode
+var _scatter_nodes: Dictionary = {}     # cell -> scattered tree/bush (cleared for new buildings)
+var _decor_nodes: Dictionary = {}       # building id -> its decoration props
 var _site_nodes: Dictionary = {}        # project id -> SiteNode
 var _property_seen := -1
 
@@ -894,6 +906,35 @@ func sync_property() -> void:
 		if not ids.has(bid):
 			(building_nodes[bid] as Node).queue_free()
 			building_nodes.erase(bid)
+			for dn in _decor_nodes.get(bid, []):
+				(dn as Node).queue_free()
+			_decor_nodes.erase(bid)
+	# decoration of new buildings; trees and shrubs give way to buildings and sites
+	var used := {}
+	for entry in data.buildings:
+		for c in data.get_building_cells(entry):
+			used[c] = true
+	for pj in record.get("property", {}).get("projects", {}).values():
+		for c in pj["cells"]:
+			used[Vector2i(int(c[0]), int(c[1]))] = true
+	for p in data.props:
+		var gp: Vector2 = p.get("grid_v", Vector2(-9, -9))
+		var pc := Vector2i(int(floor(gp.x)), int(floor(gp.y)))
+		if p.has("decor_of"):
+			used[pc] = true
+			var of := str(p["decor_of"])
+			if not _decor_nodes.has(of) and building_nodes.has(of):
+				_decor_nodes[of] = []
+			if _decor_nodes.has(of) and not p.has("_spawned"):
+				var pr2 := Prop.new()
+				pr2.setup(p, 0.0)
+				objects.add_child(pr2)
+				(_decor_nodes[of] as Array).append(pr2)
+				p["_spawned"] = true
+	for c in _scatter_nodes.keys():
+		if used.has(c):
+			(_scatter_nodes[c] as Node).queue_free()
+			_scatter_nodes.erase(c)
 	var projects: Dictionary = record.get("property", {}).get("projects", {})
 	for pid in _site_nodes.keys():
 		if not projects.has(pid):

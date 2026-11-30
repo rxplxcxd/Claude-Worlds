@@ -41,7 +41,7 @@ static func ensure(record: Dictionary, data: SettlementData) -> Dictionary:
 	var pr: Dictionary = record.get("property", {})
 	if int(pr.get("version", 0)) == VERSION:
 		return pr
-	pr = {"version": VERSION, "parcels": {}, "buildings": [], "projects": {}, "roads": [], "player_home": {}, "next_id": 1, "log": [], "rev": 0}
+	pr = {"version": VERSION, "parcels": {}, "buildings": [], "projects": {}, "roads": [], "player_home": {}, "next_id": 1, "log": [], "rev": 0, "template_decor": []}
 	if data != null:
 		for b in data.buildings:
 			var owner := "settlement"
@@ -49,6 +49,13 @@ static func ensure(record: Dictionary, data: SettlementData) -> Dictionary:
 				owner = "player:" + str(record.get("founder_player_id", ""))
 			pr["parcels"]["prc_" + str(b["id"]).trim_prefix("bld_")] = {"cells": _cells_of(b), "owner": owner, "building": str(b["id"]), "since_day": int(record.get("core", {}).get("day", 0))}
 	record["property"] = pr
+	# the founding buildings get their gardens, planters and art once
+	if data != null:
+		for b in data.buildings:
+			var e := {"id": str(b["id"]), "type": str(b.get("type", "")), "grid": [int(b["grid_v"].x), int(b["grid_v"].y)], "footprint": [int(b["footprint_v"].x), int(b["footprint_v"].y)]}
+			for d in DecorPlanner.decor_for(record, data, e):
+				pr["template_decor"].append(d)
+				data.props.append(_prop_for_data(d))
 	return pr
 
 
@@ -68,12 +75,22 @@ static func apply_to_data(record: Dictionary, data: SettlementData) -> void:
 	var pr: Dictionary = record.get("property", {})
 	for c in pr.get("roads", []):
 		data.set_tile(int(c[0]), int(c[1]), "road")
+	for d in pr.get("template_decor", []):
+		data.props.append(_prop_for_data(d))
 	var have := {}
 	for b in data.buildings:
 		have[str(b["id"])] = true
 	for e in pr.get("buildings", []):
 		if not have.has(str(e["id"])):
 			data.buildings.append(_entry_for_data(e))
+			for d in e.get("decor", []):
+				data.props.append(_prop_for_data(d))
+
+
+static func _prop_for_data(d: Dictionary) -> Dictionary:
+	var out := d.duplicate(true)
+	out["grid_v"] = Vector2(float(d["grid"][0]), float(d["grid"][1]))
+	return out
 
 
 static func _entry_for_data(e: Dictionary) -> Dictionary:
@@ -303,6 +320,9 @@ static func demolish(record: Dictionary, data: SettlementData, bid: String, by: 
 	for i in range(data.buildings.size() - 1, -1, -1):
 		if str(data.buildings[i]["id"]) == bid:
 			data.buildings.remove_at(i)
+	for i in range(data.props.size() - 1, -1, -1):
+		if str(data.props[i].get("decor_of", "")) == bid:
+			data.props.remove_at(i)
 	var parcel := parcel_of(record, bid)
 	if not parcel.is_empty():
 		parcel["building"] = ""
@@ -392,6 +412,10 @@ static func _finish(record: Dictionary, data: SettlementData, cfg: Dictionary, p
 		e["walkable"] = true
 	pr["buildings"].append(e)
 	data.buildings.append(_entry_for_data(e))
+	# its surroundings get matching details (gardens, terraces, benches …)
+	e["decor"] = DecorPlanner.decor_for(record, data, e)
+	for d in e["decor"]:
+		data.props.append(_prop_for_data(d))
 	pr["parcels"]["prc_c%d" % n] = {"cells": pj["cells"], "owner": pj["owner"], "building": bid, "since_day": day}
 	# the business opens (Phase 6) – private owners run their own
 	var ec: Dictionary = record.get("economy", {})
@@ -508,7 +532,7 @@ static func style_variant(record: Dictionary, k: String) -> int:
 	var n := int(record.get("property", {}).get("next_id", 1))
 	var w := EconomyCore.wealth(record)
 	w = 0.5 if w < 0.0 else w
-	var lat := absf(float(record.get("location", record.get("site", {})).get("lat", 45.0)))
+	var lat := absf(float(record.get("position", {}).get("lat", 45.0)))
 	var h := SettlementCore.mix("%s#style#%s#%d" % [str(record.get("settlement_id", "")), k, n])
 	if k == "house":
 		# house types 1..20: richer settlements pick from the larger, more

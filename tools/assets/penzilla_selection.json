@@ -1208,6 +1208,250 @@
   "catalog/construction_2x2.png": [
    "gcb",
    "Public/Construction_2x2.png"
+  ],
+  "props/decor/hedge_1.png": [
+   "gcb",
+   "Fences/Hedge1.png"
+  ],
+  "props/decor/hedge_2.png": [
+   "gcb",
+   "Fences/Hedge2.png"
+  ],
+  "props/decor/hedge_3.png": [
+   "gcb",
+   "Fences/Hedge3.png"
+  ],
+  "props/decor/hedge_4.png": [
+   "gcb",
+   "Fences/Hedge4.png"
+  ],
+  "props/decor/picket_1.png": [
+   "gcb",
+   "Fences/PicketFence1.png"
+  ],
+  "props/decor/picket_2.png": [
+   "gcb",
+   "Fences/PicketFence2.png"
+  ],
+  "props/decor/picket_3.png": [
+   "gcb",
+   "Fences/PicketFence3.png"
+  ],
+  "props/decor/picket_4.png": [
+   "gcb",
+   "Fences/PicketFence4.png"
+  ],
+  "props/decor/fence_1.png": [
+   "gcb",
+   "Fences/SimpleFence1.png"
+  ],
+  "props/decor/fence_2.png": [
+   "gcb",
+   "Fences/SimpleFence2.png"
+  ],
+  "props/decor/fence_3.png": [
+   "gcb",
+   "Fences/SimpleFence3.png"
+  ],
+  "props/decor/fence_4.png": [
+   "gcb",
+   "Fences/SimpleFence4.png"
+  ],
+  "props/decor/table_set_1.png": [
+   "gcb",
+   "DecorItems/TableSet1.png"
+  ],
+  "props/decor/table_set_2.png": [
+   "gcb",
+   "DecorItems/TableSet2.png"
+  ],
+  "props/decor/table_set_3.png": [
+   "gcb",
+   "DecorItems/TableSet3.png"
+  ],
+  "props/decor/table_set_4.png": [
+   "gcb",
+   "DecorItems/TableSet4.png"
+  ],
+  "props/decor/parasol_1.png": [
+   "gcb",
+   "DecorItems/Parasol.png"
+  ],
+  "props/decor/sculpture_1.png": [
+   "gcb",
+   "DecorItems/Sculpture.png"
+  ],
+  "props/decor/swingset_1.png": [
+   "gcb",
+   "DecorItems/Swingset.png"
+  ],
+  "props/decor/trash_large_1.png": [
+   "gcb",
+   "DecorItems/TrashCanLarge.png"
+  ],
+  "props/decor/planter_1.png": [
+   "gcb",
+   "Plants/Plant1.png"
+  ],
+  "props/decor/planter_2.png": [
+   "gcb",
+   "Plants/Plant2.png"
+  ],
+  "props/decor/planter_3.png": [
+   "gcb",
+   "Plants/Plant4.png"
+  ],
+  "props/decor/planter_4.png": [
+   "gcb",
+   "Plants/Plant6.png"
+  ],
+  "props/decor/planter_5.png": [
+   "gcb",
+   "Plants/Plant7.png"
+  ],
+  "props/decor/planter_6.png": [
+   "gcb",
+   "Plants/Plant8.png"
+  ],
+  "props/decor/planter_7.png": [
+   "gcb",
+   "Plants/Plant10.png"
+  ],
+  "props/decor/planter_8.png": [
+   "gcb",
+   "Plants/Plant12.png"
+  ],
+  "props/decor/bushes_1.png": [
+   "gcb",
+   "Plants/Bushes1.png"
+  ],
+  "props/decor/bushes_2.png": [
+   "gcb",
+   "Plants/Bushes2.png"
+  ],
+  "props/decor/bushes_3.png": [
+   "gcb",
+   "Plants/Bushes3.png"
+  ],
+  "props/decor/bushes_4.png": [
+   "gcb",
+   "Plants/Bushes4.png"
+  ],
+  "props/decor/bushes_5.png": [
+   "gcb",
+   "Plants/Bushes5.png"
+  ],
+  "props/decor/bushes_6.png": [
+   "gcb",
+   "Plants/Bushes6.png"
+  ],
+  "props/decor/bushes_7.png": [
+   "gcb",
+   "Plants/Bushes7.png"
+  ],
+  "props/decor/bushes_8.png": [
+   "gcb",
+   "Plants/Bushes8.png"
+  ],
+  "props/decor/palm_1.png": [
+   "gcb",
+   "Plants/Palm1.png"
+  ],
+  "props/decor/palm_2.png": [
+   "gcb",
+   "Plants/Palm2.png"
+  ],
+  "props/decor/palm_3.png": [
+   "gcb",
+   "Plants/Palm3.png"
+  ],
+  "props/decor/pine_1.png": [
+   "gcb",
+   "Plants/Pine1.png"
+  ],
+  "props/decor/pine_2.png": [
+   "gcb",
+   "Plants/Pine3.png"
+  ],
+  "props/decor/pine_3.png": [
+   "gcb",
+   "Plants/Pine5.png"
+  ],
+  "props/decor/pine_4.png": [
+   "gcb",
+   "Plants/Pine7.png"
+  ],
+  "props/decor/pine_5.png": [
+   "gcb",
+   "Plants/Pine9.png"
+  ],
+  "props/decor/pine_6.png": [
+   "gcb",
+   "Plants/Pine11.png"
+  ],
+  "props/decor/container_1.png": [
+   "gcb",
+   "DecorItems/ShippingContainer1.png"
+  ],
+  "props/decor/container_2.png": [
+   "gcb",
+   "DecorItems/ShippingContainer3.png"
+  ],
+  "props/decor/container_3.png": [
+   "gcb",
+   "DecorItems/ShippingContainer5.png"
+  ],
+  "props/decor/container_4.png": [
+   "gcb",
+   "DecorItems/ShippingContainer7.png"
+  ],
+  "props/decor/boards_1.png": [
+   "gcb",
+   "DecorItems/WoodenBoards.png"
+  ],
+  "props/decor/boards_2.png": [
+   "gcb",
+   "DecorItems/Boxes2.png"
+  ],
+  "props/decor/boards_3.png": [
+   "gcb",
+   "DecorItems/Boxes3.png"
+  ],
+  "props/decor/dirt_pile_1.png": [
+   "gcb",
+   "DecorItems/DirtPile1.png"
+  ],
+  "props/decor/dirt_pile_2.png": [
+   "gcb",
+   "DecorItems/DirtPile2.png"
+  ],
+  "props/decor/dirt_pile_3.png": [
+   "gcb",
+   "DecorItems/DirtPile3.png"
+  ],
+  "props/decor/tree_x1.png": [
+   "gcb",
+   "Plants/Tree17.png"
+  ],
+  "props/decor/tree_x2.png": [
+   "gcb",
+   "Plants/Tree19.png"
+  ],
+  "props/decor/tree_x3.png": [
+   "gcb",
+   "Plants/Tree20.png"
+  ],
+  "props/decor/tree_x4.png": [
+   "gcb",
+   "Plants/Tree22.png"
+  ],
+  "props/decor/tree_x5.png": [
+   "gcb",
+   "Plants/Tree24.png"
+  ],
+  "props/decor/tree_x6.png": [
+   "gcb",
+   "Plants/Tree26.png"
   ]
  },
  "composed": {

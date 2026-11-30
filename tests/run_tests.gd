@@ -682,7 +682,7 @@ func _test_living_world() -> void:
 	var rec_a: Dictionary = mk.call("stl_lwtest")
 	var rec_b: Dictionary = mk.call("stl_lwtest")
 	var a := SettlementSim.create(rec_a, data, t0, cfg, 60)
-	var b := SettlementSim.create(rec_b, data, t0, cfg, 60)
+	var b := SettlementSim.create(rec_b, SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json"), t0, cfg, 60)   # own map data: settlements build on it (Phase 7)
 	a.advance_to(t0 + 3 * 86400)
 	# b: many irregular small steps (LOD switches, frame ticks) to the same time
 	var tt := t0
@@ -692,7 +692,7 @@ func _test_living_world() -> void:
 		tt = mini(t0 + 3 * 86400, tt + rng.randi_range(1, 5400))
 		b.advance_to(tt)
 	check(JSON.stringify(a.states) == JSON.stringify(b.states) and JSON.stringify(rec_a["core"]) == JSON.stringify(rec_b["core"]), "advance in one jump == advance in many small steps (micro and day steps)")
-	var c := SettlementSim.create(mk.call("stl_lwtest"), data, t0, cfg, 60)
+	var c := SettlementSim.create(mk.call("stl_lwtest"), SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json"), t0, cfg, 60)
 	c.advance_to(t0 + 3 * 86400)
 	check(JSON.stringify(a.states) == JSON.stringify(c.states), "simulation is deterministic")
 	# Friday (t0 + 3 days = Fri 00:00 local): duty roster from the operating models
@@ -737,9 +737,9 @@ func _test_living_world() -> void:
 	for e in a.advance_to(fri + 48 * 3600):
 		acts[e.get("act", "")] = true
 	check(acts.has("socialize") and acts.has("leisure") and acts.has("eat_home") and acts.has("work") and acts.has("sleep") and acts.has("pause"), "daily life uses work, breaks, meals, plaza, green spaces and sleep (%s)" % str(acts.keys()))
-	_test_personality_effects(data, cfg, t0, mk)
-	_test_health_and_duty(data, cfg, t0, mk)
-	_test_macro_equivalence(data, cfg, t0, mk)
+	_test_personality_effects(SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json"), cfg, t0, mk)   # own map data (Phase 7)
+	_test_health_and_duty(SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json"), cfg, t0, mk)   # own map data (Phase 7)
+	_test_macro_equivalence(SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json"), cfg, t0, mk)   # own map data (Phase 7)
 	# navigation
 	var nav := a.nav
 	var reach := true
@@ -758,7 +758,9 @@ func _test_living_world() -> void:
 	# persistence round trip
 	a.store()
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(rec_a))
-	var reloaded := SettlementSim.create(saved, data, a.simulated_at, cfg, 60)
+	var data_re := SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json")
+	data_re.apply_record(saved)        # as the game loads a settlement
+	var reloaded := SettlementSim.create(saved, data_re, a.simulated_at, cfg, 60)
 	check(JSON.stringify(reloaded.states) == JSON.stringify(a.states) and JSON.stringify(reloaded.record["core"]) == JSON.stringify(JSON.parse_string(JSON.stringify(rec_a["core"]))), "living world survives save/load (JSON)")
 	# absence: 3 days offline, then catch up (event-driven, fast, identical)
 	var t_back := a.simulated_at + 3 * 86400
@@ -771,7 +773,7 @@ func _test_living_world() -> void:
 	a.store()
 	var far_rec: Dictionary = JSON.parse_string(JSON.stringify(rec_a))
 	us = Time.get_ticks_usec()
-	var far := SettlementSim.create(far_rec, data, a.simulated_at + 120 * 86400, cfg, 60)
+	var far := SettlementSim.create(far_rec, SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json"), a.simulated_at + 120 * 86400, cfg, 60)
 	var far_ms := (Time.get_ticks_usec() - us) / 1000.0
 	check(far.simulated_at == a.simulated_at + 120 * 86400 and int(far_rec["core"]["day"]) == SettlementCore.day_index(far.simulated_at, 60) and far.states.size() == far.roster.size(), "120 days of absence: all 120 day steps processed, state is current (%.0f ms)" % far_ms)
 	# LOD: rendering never changes the simulation
@@ -809,7 +811,7 @@ func _test_living_world() -> void:
 		big_roster.append(r0)
 	var big := {"settlement_id": "stl_scale", "npcs": big_roster, "founded_at_unix": t0, "time_zone": {"name": "Test/CET", "offset_min": 60}}
 	us = Time.get_ticks_usec()
-	var bs := SettlementSim.create(big, data, t0, cfg, 60)
+	var bs := SettlementSim.create(big, SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json"), t0, cfg, 60)
 	var ev := bs.advance_to(t0 + 86400)
 	var big_ms := (Time.get_ticks_usec() - us) / 1000.0
 	print("       1000 NPCs: warm-up + 1 simulated day = %.0f ms, %d events (%.1f µs/event)" % [big_ms, ev.size(), big_ms * 1000.0 / maxf(1.0, ev.size())])
@@ -1409,9 +1411,10 @@ func _test_macro_equivalence(data: SettlementData, cfg: Dictionary, t0: int, mk:
 	for r in cold["npcs"]:
 		NpcBrain.ensure_profile(r, cfg, t0)
 	SettlementCore.ensure(cold, cfg, day0 - 1)
+	var data_cold := SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json")   # own map data (Phase 7)
 	for d in range(day0 - 1, day0 + 22):
 		if int(cold["core"]["day"]) < d:
-			SettlementCore.day_step(cold, data, cfg, d, 60)
+			SettlementCore.day_step(cold, data_cold, cfg, d, 60)
 	var macro_view := func(rec: Dictionary) -> String:
 		var people := []
 		for r in rec["npcs"]:
@@ -1980,8 +1983,9 @@ func _test_social_life() -> void:
 	for d in 360:
 		SettlementCore.day_step(a, data, cfg, day0 + d, 60)
 	var ms := (Time.get_ticks_usec() - us) / 1000.0
+	var data_b := SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json")     # each settlement builds on its own map (Phase 7)
 	for d in 360:
-		SettlementCore.day_step(b, data, cfg, day0 + d, 60)
+		SettlementCore.day_step(b, data_b, cfg, day0 + d, 60)
 	check(JSON.stringify(a["social"]) == JSON.stringify(b["social"]) and JSON.stringify(a["npcs"]) == JSON.stringify(b["npcs"]), "social life is reproducible (same seeds, same relationships, families and groups)")
 	var day := day0 + 359
 	var edges: Dictionary = a["social"]["edges"]
@@ -2170,8 +2174,9 @@ func _test_economy() -> void:
 		SettlementCore.day_step(a, data, cfg, day0 + d, 60)
 		lowest_food = mini(lowest_food, int(a["economy"]["prices"]["food"]))
 		highest_food = maxi(highest_food, int(a["economy"]["prices"]["food"]))
+	var data_b := SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json")     # each settlement builds on its own map (Phase 7)
 	for d in 120:
-		SettlementCore.day_step(b, data, cfg, day0 + d, 60)
+		SettlementCore.day_step(b, data_b, cfg, day0 + d, 60)
 	var ec: Dictionary = a["economy"]
 	check(EconomyCore.total_money(a) == m0, "money is conserved: 120 days of wages, sales, imports, exports – the sum over all accounts incl. the outside world is unchanged")
 	check(JSON.stringify(a["economy"]) == JSON.stringify(b["economy"]), "the economy is deterministic (same seeds, same books)")
@@ -2208,7 +2213,8 @@ func _test_economy() -> void:
 	var debt1 := int(ec.get("debt", 0))
 	check(debt1 > 0 and (a["core"]["events"] as Array).filter(func(e): return e["kind"] == "quit_unpaid").size() == unpaid_before, "an empty community fund borrows so that public wages and water/energy are always paid")
 	var peak := debt1
-	for d in range(133, 230):
+	# (a town that has grown by itself – Phase 7 – needs longer to repay)
+	for d in range(133, 300):
 		SettlementCore.day_step(a, data, cfg, day0 + d, 60)
 		peak = maxi(peak, int(ec.get("debt", 0)))
 	check(int(ec.get("debt", 0)) < peak and EconomyCore.total_money(a) == m0, "after refilling the stores the loan is paid back from the community's income, money is still conserved (peak %s, left %s)" % [EconomyCore.fmt(peak), EconomyCore.fmt(int(ec.get("debt", 0)))])

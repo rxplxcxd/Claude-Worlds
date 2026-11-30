@@ -12,12 +12,12 @@ Ergänzende Langfristplanung: [Immersion & Living World Masterplan](IMMERSION_AN
 | 4 | Settlement Foundation | umgesetzt (0.6.0), Abnahme offen |
 | 5 | Social Life | umgesetzt (0.11.0), Abnahme offen |
 | 6 | Economy | **freigegeben 30.11.2026 – umgesetzt (0.12.0)**, Abnahme offen ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md)) |
-| 7 | Property & Construction | geplant |
+| 7 | Property & Construction | **umgesetzt (0.14.0)**, Abnahme offen ([CONSTRUCTION_SYSTEM.md](CONSTRUCTION_SYSTEM.md), [SETTLEMENT_IDENTITY.md](SETTLEMENT_IDENTITY.md)) |
 | 8 | Inter-Settlement Systems | geplant |
 | 9 | Government & Politics | geplant |
 | 10 | Councils & World Governance | geplant |
 | 11 | Conflict & Society | geplant |
-| 12 | Multiplayer Foundation (bis ~50 Spieler) | geplant |
+| 12 | Multiplayer Foundation (bis ~50 Spieler) | **Grundlage vorgezogen (0.14.0)**: autoritativer Server, Präsenz, Chat, Moderation, Lasttest 50 Bots, nur lokal ([MULTIPLAYER_FOUNDATION.md](MULTIPLAYER_FOUNDATION.md)); Hosting und Identitätsanbieter = Entscheidung des Projektinhabers |
 | 13 | Persistent Multiplayer Universe | geplant |
 
 ## Phase 1 – Abnahmekriterien

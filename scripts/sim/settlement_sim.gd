@@ -55,6 +55,9 @@ static func create(p_record: Dictionary, p_data: SettlementData, now: int, p_con
 	s.offset_override = p_offset_override
 	s.record = p_record
 	s.data = p_data
+	# Phase 7 state first (parcels, decoration of the founding buildings), so
+	# the walk grid is the same before and after saving/loading
+	PropertyCore.ensure(p_record, p_data)
 	s.nav = NavGrid.build(p_data, s.config)
 	var nc: Dictionary = p_record.get("nav_changes", {})
 	if not nc.is_empty():
@@ -66,6 +69,8 @@ static func create(p_record: Dictionary, p_data: SettlementData, now: int, p_con
 	var start := int(p_record.get("sim", {}).get("simulated_at", now - MICRO_WINDOW_S))
 	SettlementCore.ensure(p_record, s.config, SettlementCore.day_index(mini(start, now), s.offset_min()))
 	s._rebuild_roster()
+	# the grid above already shows the current town: rebuild only on changes
+	s._property_rev = int(p_record.get("property", {}).get("rev", 0))
 	s._load_states(now)
 	s.advance_to(now)
 	return s

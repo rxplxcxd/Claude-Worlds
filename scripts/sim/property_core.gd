@@ -51,11 +51,15 @@ static func ensure(record: Dictionary, data: SettlementData) -> Dictionary:
 	record["property"] = pr
 	# the founding buildings get their gardens, planters and art once
 	if data != null:
+		# a template shared by several records (tests, tools) keeps only one set
+		data.props = data.props.filter(func(p): return not p.get("template_decor", false))
 		for b in data.buildings:
 			var e := {"id": str(b["id"]), "type": str(b.get("type", "")), "grid": [int(b["grid_v"].x), int(b["grid_v"].y)], "footprint": [int(b["footprint_v"].x), int(b["footprint_v"].y)]}
 			for d in DecorPlanner.decor_for(record, data, e):
 				pr["template_decor"].append(d)
-				data.props.append(_prop_for_data(d))
+				var pd := _prop_for_data(d)
+				pd["template_decor"] = true
+				data.props.append(pd)
 	return pr
 
 
@@ -76,7 +80,9 @@ static func apply_to_data(record: Dictionary, data: SettlementData) -> void:
 	for c in pr.get("roads", []):
 		data.set_tile(int(c[0]), int(c[1]), "road")
 	for d in pr.get("template_decor", []):
-		data.props.append(_prop_for_data(d))
+		var pd := _prop_for_data(d)
+		pd["template_decor"] = true
+		data.props.append(pd)
 	var have := {}
 	for b in data.buildings:
 		have[str(b["id"])] = true
@@ -459,6 +465,9 @@ static func urbanise(record: Dictionary, data: SettlementData, cfg: Dictionary, 
 	for id in pr["projects"]:
 		if pr["projects"][id]["owner"] == "settlement":
 			return
+	# no new community buildings on credit: a loan is paid back first
+	if int(record.get("economy", {}).get("debt", 0)) > 0:
+		return
 	var pop := population(record)
 	var free := SettlementCore.housing_free(record, data, cfg)
 	var want := ""

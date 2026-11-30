@@ -5,7 +5,8 @@ extends RefCounted
 ## record.npcs). Commands go through WorldState.client, never from here.
 
 const FUNCTION_LABELS := {"verwaltung": "Verwaltung", "wasser": "Wasser", "energie": "Energie", "lebensmittel": "Lebensmittel",
-	"medizin": "Medizin", "notfall": "Brand- & Notfallschutz", "bau": "Bau & Instandhaltung", "handwerk": "Handwerk", "handel": "Handel", "laden": "Läden"}
+	"medizin": "Medizin", "notfall": "Brand- & Notfallschutz", "bau": "Bau & Instandhaltung", "handwerk": "Handwerk", "handel": "Handel", "laden": "Läden",
+	"bildung": "Bildung", "kultur": "Kultur", "sicherheit": "Sicherheit"}
 const RESOURCE_LABELS := {"food": "Nahrung", "water": "Wasser", "energy": "Energie"}
 const PRIORITY_ACTIONS := {"admin_prio_lebensmittel": "lebensmittel", "admin_prio_bau": "bau", "admin_prio_medizin": "medizin"}
 

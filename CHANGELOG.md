@@ -2,6 +2,47 @@
 
 Format angelehnt an „Keep a Changelog“. Versionen folgen `application/config/version` in `project.godot`.
 
+## [0.14.0] – Phase 7 Grundstücke & Bau, Siedlungsidentität, Mehrspieler-Grundlage (30.11.2026)
+Produktversion bleibt **v0.1**. Grundlage ist der Arbeitsauftrag „Architektur-Fertigstellung, World Immersion & MMO-Entwicklung“, beginnend mit dem Statusaudit ([STATUS_AUDIT.md](docs/STATUS_AUDIT.md)).
+
+### Hinzugefügt
+- **Phase 7 – Grundstücke & Bau** ([CONSTRUCTION_SYSTEM.md](docs/CONSTRUCTION_SYSTEM.md)):
+  - Grundstücke und Eigentum,
+  - Baukatalog mit 37 Bauarten und 142 Penzilla-Gebäude-Sprites,
+  - Baumodus mit Vorschau, Begründung und Preisaufstellung,
+  - Baustelle → Rohbau mit Gerüst → fertig, durch die Bauleute mit Baumaterial,
+  - Straßenbau,
+  - Genehmigungen durch die Verwaltung,
+  - Stornieren mit Rückzahlung, Abriss, Einzug ins eigene Haus.
+- **Urbanisierung:**
+  - Die Gemeinde baut von selbst Wohnraum und Ausstattung, je nach Größe: Café, Park, Schule, Markt, Post, Restaurant, Bibliothek, Kneipe, Polizei, Pension, Kino, Museum, Theater, Krankenhaus.
+  - Neue Funktionen bildung, kultur und sicherheit, mit Berufen und Betriebsmodellen.
+- **Siedlungsidentität** ([SETTLEMENT_IDENTITY.md](docs/SETTLEMENT_IDENTITY.md)):
+  - Haustyp und Farbe nach Wohlstand und Klima,
+  - Gärten mit Zäunen nach Wohlstand, Terrassen, Pflanzkübel, Parkbänke als Freizeitorte, Schaukel, Skulpturen,
+  - Palmen und Kiefern nach Breite,
+  - 61 Penzilla-Dekorations-Sprites.
+- **Mehrspieler-Grundlage** ([MULTIPLAYER_FOUNDATION.md](docs/MULTIPLAYER_FOUNDATION.md)):
+  - autoritativer Simulationsserver (Godot headless, nur lokal),
+  - Protokoll v1, Anmeldung dev/HMAC, Rollen,
+  - Ratenbegrenzung, Plausibilitätsprüfung der Bewegung, Chat-Bereinigung, Moderation, Speicherung,
+  - im Spiel „Mehrspieler (Test)“ mit Figuren anderer Spieler und Siedlungs-Chat,
+  - Lasttest mit 50 Bots.
+- Wachstumsanalyse über 720 Tage (`tools/sim/growth_analysis.tscn`).
+
+### Geändert
+- Die Gemeinde beginnt keine Neubauten, solange sie einen Kredit hat.
+- Präsenz überträgt Name und Aussehen nur noch beim Beitritt: etwa halbe Datenmenge.
+
+### Behoben
+- Das Wegenetz einer Siedlung ist vor und nach dem Laden gleich, weil die Phase-7-Daten vor dem Wegenetz entstehen. Das exakte Nachholen der Abwesenheit bleibt erhalten.
+- Die Rathausansicht kannte die neuen Funktionen nicht.
+
+### Tests
+- Neu: 14 Prüfungen Bau, 14 Prüfungen Mehrspieler (Protokoll und echter Loopback-Server mit zwei Clients).
+- Tests mit mehreren Siedlungen geben jeder Siedlung eigene Kartendaten, wie im Spiel.
+- Die Tilgung im Kredit-Test wird über 300 statt 230 Tage geprüft, weil die Siedlung inzwischen selbst wächst.
+
 ## [0.13.0] – Fahrzeuge und Verkehr (30.11.2026)
 Produktversion bleibt **v0.1**. Auf Wunsch des Projektinhabers ([VEHICLES_AND_TRAFFIC.md](docs/VEHICLES_AND_TRAFFIC.md)).
 

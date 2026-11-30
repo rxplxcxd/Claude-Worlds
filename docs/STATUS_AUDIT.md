@@ -71,3 +71,14 @@ Die nächste Roadmap-Phase ist **Phase 7 – Property & Construction** (Grundst�
 - Neue Gebäude bekommen automatisch Innenräume, Wohnraum, Betriebe und Verkehr.
 
 Parallel entsteht die **Netzgrundlage** für den Mehrspielerbetrieb, ohne Entscheidungen über Hosting zu treffen (siehe `docs/MULTIPLAYER_FOUNDATION.md`).
+
+## Ergebnis dieses Abschnitts (technisch 0.14.0)
+| Lücke aus B/C/E | Stand |
+|---|---|
+| Nur 8 von 160 Penzilla-Häusern genutzt | **142 Gebäude-Sprites** im Baukatalog (37 Bauarten) und 61 Dekorations-Sprites; alle sind über Baumodus, Urbanisierung oder DecorPlanner erreichbar |
+| Feste Vorlage, kein Wachstum | Siedlungen wachsen von selbst: in 720 Tagen von 30 auf 61/62 Einwohner mit 13 neuen Gebäuden |
+| Wirtschaft ↔ Bau | Bau kostet Geld (Bauhof, Gemeinde, Markt), Baumaterial und Arbeitsstunden. Neue Gebäude werden Betriebe mit Arbeitsplätzen. |
+| Festes Straßennetz | Straßenbau ändert Boden, Navigation und Verkehr gemeinsam |
+| `WorldClient` nur lokal | Server mit derselben `WorldAuthority`, Präsenz und Chat im Spiel; der gemeinsame Welt-Client ist Phase 8/12 |
+| Living-Assets-Zustand `structure` | Baustelle → Rohbau mit Gerüst → fertig |
+| Weiter offen | Inventar, Beleuchtung im Innenraum, Industrie, Versorgungsnetze, iPhone-Messung (nur durch den Projektinhaber) |

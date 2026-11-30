@@ -12,6 +12,8 @@ extends CharacterBody2D
 signal interaction_requested(interactable: Interactable)
 ## Emitted when the player starts moving by direct input (camera re-follows).
 signal moved_by_input
+## While driving the action key means "get out" (docs/VEHICLES_AND_TRAFFIC.md).
+signal drive_exit_requested
 
 const SPEED := 190.0
 const ARRIVE_DISTANCE := 6.0
@@ -29,6 +31,9 @@ var pose := ""
 var _pose_return := Vector2.ZERO
 var _busy := 0.0                  # seconds the current action blocks movement
 
+## Driving (docs/VEHICLES_AND_TRAFFIC.md): {speed, vehicle, allowed: Callable(pos) -> bool}.
+## Empty while walking.
+var drive: Dictionary = {}
 var _joystick := Vector2.ZERO
 var _target: Variant = null # Vector2 or null
 var _pending_interaction: Interactable = null
@@ -101,10 +106,14 @@ func _physics_process(delta: float) -> void:
 	elif _target != null:
 		dir = _steer_to_target()
 
-	velocity = dir * SPEED
+	velocity = dir * (float(drive.get("speed", SPEED)) if not drive.is_empty() else SPEED)
 	var before := global_position
 	move_and_slide()
 	_update_stuck(delta, before)
+	if not drive.is_empty():
+		_after_drive_move(before, dir)
+		_update_focus()
+		return
 	# Facing follows the INTENDED direction (stick/target), not the slide
 	# velocity along a wall, with hysteresis so a stick held near a diagonal
 	# boundary does not flicker between two directions.
@@ -114,6 +123,30 @@ func _physics_process(delta: float) -> void:
 	var moved := (global_position - before).length() / maxf(delta, 0.0001) / SPEED
 	_visual.set_motion(moved if dir.length_squared() > 0.0004 else 0.0, facing)
 	_update_focus()
+
+
+## Keeps a vehicle on the surfaces it may use (a car on roads and squares):
+## blocked moves slide along the allowed axis or stop.
+func _after_drive_move(before: Vector2, dir: Vector2) -> void:
+	var ok: Callable = drive.get("allowed", Callable())
+	if ok.is_valid() and not ok.call(global_position):
+		var moved := global_position - before
+		var a := before + Vector2(moved.x, 0)
+		var b := before + Vector2(0, moved.y)
+		global_position = a if ok.call(a) else (b if ok.call(b) else before)
+	var v: Vehicle = drive.get("vehicle")
+	if v and is_instance_valid(v):
+		if dir.length_squared() > 0.0004:
+			v.set_heading(dir)
+		v.moving = (global_position - before).length_squared() > 0.01
+	if dir.length_squared() > 0.0004:
+		facing = Iso.facing_with_hysteresis(dir, facing)
+		if _visual.rig:
+			_visual.rig.set_facing(facing)
+
+
+func is_driving() -> bool:
+	return not drive.is_empty()
 
 
 ## Walk to a world position. Optionally interact when the object is reached.
@@ -144,6 +177,9 @@ func get_focused_interactable() -> Interactable:
 
 
 func try_interact() -> void:
+	if is_driving():
+		drive_exit_requested.emit()
+		return
 	if _focused:
 		_face_towards(_focused.global_position)
 		_visual.play_interact()

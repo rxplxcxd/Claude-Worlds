@@ -27,6 +27,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	DevTools.apply_at_startup()          # owner's test world survives a reload (docs/DEV_TOOLS.md)
 	get_window().size_changed.connect(_update_content_scale)
 	_update_content_scale()
 	hud.edit_character_requested.connect(func() -> void: open_character_editor("edit"))

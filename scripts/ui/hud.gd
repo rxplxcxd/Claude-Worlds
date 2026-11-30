@@ -357,7 +357,70 @@ func _build_menu() -> void:
 	ver.add_theme_font_size_override("font_size", 13)
 	ver.add_theme_color_override("font_color", Color(1, 1, 1, 0.6))
 	ver.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ver.mouse_filter = Control.MOUSE_FILTER_STOP
 	box.add_child(ver)
+	# developer test world (owner only): 7 taps on the version line ask for the code
+	_dev_button = Button.new()
+	_dev_button.text = "Entwickler-Testwelt"
+	_dev_button.focus_mode = Control.FOCUS_NONE
+	_dev_button.custom_minimum_size = Vector2(0, 44)
+	_dev_button.visible = DevTools.is_unlocked()
+	_dev_button.pressed.connect(_open_dev_panel)
+	box.add_child(_dev_button)
+	ver.gui_input.connect(func(ev: InputEvent) -> void:
+		if (ev is InputEventMouseButton and ev.pressed) or (ev is InputEventScreenTouch and ev.pressed):
+			_dev_taps += 1
+			if _dev_taps >= 7 and not DevTools.is_unlocked():
+				_dev_taps = 0
+				_ask_dev_code())
+	if DevTools.in_dev_world():
+		ver.text += "\nTESTWELT (Entwickler) – Zeit +%d Tage" % int(GameClock.server_offset_seconds / 86400.0)
+
+
+var _dev_button: Button
+var _dev_taps := 0
+var _dev_panel: DevPanel
+
+
+func _ask_dev_code() -> void:
+	var dlg := AcceptDialog.new()
+	dlg.title = "Entwicklerzugang"
+	dlg.dialog_text = "Code eingeben:"
+	var line := LineEdit.new()
+	line.secret = true
+	line.custom_minimum_size = Vector2(220, 40)
+	dlg.add_child(line)
+	dlg.register_text_enter(line)
+	add_child(dlg)
+	dlg.confirmed.connect(func() -> void:
+		if DevTools.unlock(line.text):
+			_dev_button.visible = true
+			show_toast("Entwicklerzugang freigeschaltet.")
+		else:
+			show_toast("Code falsch.")
+		dlg.queue_free())
+	dlg.canceled.connect(dlg.queue_free)
+	dlg.popup_centered()
+	line.grab_focus()
+
+
+func _open_dev_panel() -> void:
+	if not DevTools.is_unlocked():
+		return
+	if _menu.visible:
+		_toggle_menu()
+	if _dev_panel == null:
+		_dev_panel = DevPanel.new()
+		_dev_panel.name = "DevPanel"
+		_dev_panel.scene_provider = func() -> Node:
+			var m := get_parent()
+			return m.settlement if m and m.get("settlement") != null and is_instance_valid(m.settlement) else null
+		root.add_child(_dev_panel)
+	_dev_panel.visible = true
+	_dev_panel.rebuild()
+	var vs := get_viewport().get_visible_rect().size
+	_dev_panel.position = Vector2(vs.x * 0.08, vs.y * 0.06)
+	_dev_panel.size = Vector2(vs.x * 0.84, vs.y * 0.88)
 
 
 func _build_debug() -> void:

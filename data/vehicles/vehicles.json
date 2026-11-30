@@ -1,0 +1,420 @@
+{
+ "_comment": "Vehicles (docs/VEHICLES_AND_TRAFFIC.md). Sprites: Penzilla City Builder (licensed, imported by tools/assets/import_penzilla.py into assets/penzilla/vehicles, never committed) and own art (assets/vehicles, tools/art/vehicles.py). 'front' heads screen down-right, 'back' up-left; mirrored for the other two road directions. anchor = ground centre in file pixels (files at source scale x 0.5). speed in world px per second (walking: 190).",
+ "families": {
+  "car": {
+   "anchor": [
+    101,
+    146
+   ],
+   "anchor_back": [
+    101,
+    146
+   ],
+   "wheels": "car",
+   "length_px": 64,
+   "speed": 300
+  },
+  "car2": {
+   "anchor": [
+    101,
+    146
+   ],
+   "anchor_back": [
+    101,
+    146
+   ],
+   "wheels": "car",
+   "length_px": 64,
+   "speed": 290
+  },
+  "bus": {
+   "anchor": [
+    92,
+    150
+   ],
+   "anchor_back": [
+    94,
+    150
+   ],
+   "wheels": "bus",
+   "length_px": 86,
+   "speed": 220
+  },
+  "truck": {
+   "anchor": [
+    94,
+    150
+   ],
+   "anchor_back": [
+    94,
+    150
+   ],
+   "wheels": "truck",
+   "length_px": 80,
+   "speed": 240
+  },
+  "garbage": {
+   "anchor": [
+    94,
+    150
+   ],
+   "anchor_back": [
+    94,
+    150
+   ],
+   "wheels": "garbagetruck",
+   "length_px": 80,
+   "speed": 200
+  },
+  "bicycle": {
+   "own": true,
+   "length_px": 30,
+   "speed": 260,
+   "dir": "",
+   "meta": "bicycle.json"
+  },
+  "vox": {
+   "own": true,
+   "dir": "vox/",
+   "meta": "vox/vox.json",
+   "length_px": 64,
+   "speed": 290
+  },
+  "vox_truck": {
+   "own": true,
+   "dir": "vox/",
+   "meta": "vox/vox.json",
+   "length_px": 96,
+   "speed": 230
+  }
+ },
+ "kinds": {
+  "car1_red": {
+   "family": "car",
+   "body": "car1_red",
+   "label": "Kleinwagen"
+  },
+  "car1_blue": {
+   "family": "car",
+   "body": "car1_blue",
+   "label": "Kleinwagen"
+  },
+  "car1_green": {
+   "family": "car",
+   "body": "car1_green",
+   "label": "Kleinwagen"
+  },
+  "car1_grey": {
+   "family": "car",
+   "body": "car1_grey",
+   "label": "Kleinwagen"
+  },
+  "car1_silver": {
+   "family": "car",
+   "body": "car1_silver",
+   "label": "Kleinwagen"
+  },
+  "car1_white": {
+   "family": "car",
+   "body": "car1_white",
+   "label": "Kleinwagen"
+  },
+  "car1_yellow": {
+   "family": "car",
+   "body": "car1_yellow",
+   "label": "Kleinwagen"
+  },
+  "car1_black": {
+   "family": "car",
+   "body": "car1_black",
+   "label": "Kleinwagen"
+  },
+  "taxi": {
+   "family": "car",
+   "body": "car1_taxi",
+   "label": "Taxi"
+  },
+  "police": {
+   "family": "car",
+   "body": "car1_police",
+   "label": "Streifenwagen",
+   "lights": "cartype1"
+  },
+  "van_blue": {
+   "family": "car2",
+   "body": "car2_blue",
+   "label": "Kombi"
+  },
+  "van_red": {
+   "family": "car2",
+   "body": "car2_red",
+   "label": "Kombi"
+  },
+  "van_white": {
+   "family": "car2",
+   "body": "car2_white",
+   "label": "Kombi"
+  },
+  "van_grey": {
+   "family": "car2",
+   "body": "car2_grey",
+   "label": "Kombi"
+  },
+  "ambulance": {
+   "family": "car2",
+   "body": "car2_ambulance",
+   "label": "Rettungswagen",
+   "lights": "cartype2"
+  },
+  "mail_van": {
+   "family": "car2",
+   "body": "car2_mail",
+   "label": "Postwagen"
+  },
+  "grocery_van": {
+   "family": "car2",
+   "body": "car2_groceries",
+   "label": "Lieferwagen"
+  },
+  "tool_van": {
+   "family": "car2",
+   "body": "car2_tool",
+   "label": "Werkstattwagen"
+  },
+  "bus_yellow": {
+   "family": "bus",
+   "body": "bus_yellow",
+   "label": "Ortsbus"
+  },
+  "bus_orange": {
+   "family": "bus",
+   "body": "bus_orange",
+   "label": "Ortsbus"
+  },
+  "fire_truck": {
+   "family": "truck",
+   "body": "truck_fire",
+   "label": "Löschfahrzeug",
+   "lights": "truck"
+  },
+  "garbage_truck": {
+   "family": "garbage",
+   "body": "truck_garbage",
+   "label": "Müllabfuhr"
+  },
+  "grocery_truck": {
+   "family": "truck",
+   "body": "truck_groceries",
+   "label": "Lkw Handelsposten"
+  },
+  "truck_white": {
+   "family": "truck",
+   "body": "truck_white",
+   "label": "Lkw"
+  },
+  "bicycle_red": {
+   "family": "bicycle",
+   "body": "bicycle_red",
+   "label": "Fahrrad"
+  },
+  "bicycle_teal": {
+   "family": "bicycle",
+   "body": "bicycle_teal",
+   "label": "Fahrrad"
+  },
+  "bicycle_yellow": {
+   "family": "bicycle",
+   "body": "bicycle_yellow",
+   "label": "Fahrrad"
+  },
+  "vox_pickup_blue": {
+   "family": "vox",
+   "body": "pickup_blue",
+   "label": "Pick-up",
+   "licence": "CC BY-SA 4.0 (theodd1in)"
+  },
+  "vox_pickup_green": {
+   "family": "vox",
+   "body": "pickup_green",
+   "label": "Pick-up",
+   "licence": "CC BY-SA 4.0 (theodd1in)"
+  },
+  "vox_pickup_orange": {
+   "family": "vox",
+   "body": "pickup_orange",
+   "label": "Pick-up",
+   "licence": "CC BY-SA 4.0 (theodd1in)"
+  },
+  "vox_pickup_white": {
+   "family": "vox",
+   "body": "pickup_white",
+   "label": "Pick-up",
+   "licence": "CC BY-SA 4.0 (theodd1in)"
+  },
+  "vox_sports_blue": {
+   "family": "vox",
+   "body": "sports_blue",
+   "label": "Sportwagen",
+   "licence": "CC BY-SA 4.0 (theodd1in)"
+  },
+  "vox_sports_orange": {
+   "family": "vox",
+   "body": "sports_orange",
+   "label": "Sportwagen",
+   "licence": "CC BY-SA 4.0 (theodd1in)"
+  },
+  "vox_sedan_brown": {
+   "family": "vox",
+   "body": "sedan_brown",
+   "label": "Limousine",
+   "licence": "CC BY-SA 4.0 (theodd1in)"
+  },
+  "vox_sedan_purple": {
+   "family": "vox",
+   "body": "sedan_purple",
+   "label": "Limousine",
+   "licence": "CC BY-SA 4.0 (theodd1in)"
+  },
+  "vox_sedan_orange": {
+   "family": "vox",
+   "body": "sedan_orange",
+   "label": "Limousine",
+   "licence": "CC BY-SA 4.0 (theodd1in)"
+  },
+  "vox_micro_yellow": {
+   "family": "vox",
+   "body": "micro_yellow",
+   "label": "Kleinstwagen",
+   "licence": "CC BY-SA 4.0 (theodd1in)"
+  },
+  "vox_micro_green": {
+   "family": "vox",
+   "body": "micro_green",
+   "label": "Kleinstwagen",
+   "licence": "CC BY-SA 4.0 (theodd1in)"
+  },
+  "vox_micro_purple": {
+   "family": "vox",
+   "body": "micro_purple",
+   "label": "Kleinstwagen",
+   "licence": "CC BY-SA 4.0 (theodd1in)"
+  },
+  "vox_estate_grey": {
+   "family": "vox",
+   "body": "estate_grey",
+   "label": "Kombi",
+   "licence": "CC BY-SA 4.0 (theodd1in)"
+  },
+  "vox_estate_blue": {
+   "family": "vox",
+   "body": "estate_blue",
+   "label": "Kombi",
+   "licence": "CC BY-SA 4.0 (theodd1in)"
+  },
+  "vox_van_brown": {
+   "family": "vox",
+   "body": "van_brown",
+   "label": "Transporter",
+   "licence": "CC BY-SA 4.0 (theodd1in)"
+  },
+  "vox_van_white_blue": {
+   "family": "vox",
+   "body": "van_white_blue",
+   "label": "Transporter",
+   "licence": "CC BY-SA 4.0 (theodd1in)"
+  },
+  "vox_van_small_white": {
+   "family": "vox",
+   "body": "van_small_white",
+   "label": "Kastenwagen",
+   "licence": "CC BY-SA 4.0 (theodd1in)"
+  },
+  "vox_flatbed_van_grey": {
+   "family": "vox",
+   "body": "flatbed_van_grey",
+   "label": "Pritschenwagen",
+   "licence": "CC BY-SA 4.0 (theodd1in)"
+  },
+  "vox_ice_cream_pink": {
+   "family": "vox",
+   "body": "ice_cream_pink",
+   "label": "Eiswagen",
+   "licence": "CC BY-SA 4.0 (theodd1in)"
+  },
+  "vox_ice_cream_blue": {
+   "family": "vox",
+   "body": "ice_cream_blue",
+   "label": "Eiswagen",
+   "licence": "CC BY-SA 4.0 (theodd1in)"
+  },
+  "vox_tanker_light": {
+   "family": "vox_truck",
+   "body": "tanker_light",
+   "label": "Tankwagen",
+   "licence": "CC BY-SA 4.0 (theodd1in)"
+  },
+  "vox_flatbed_truck_dark": {
+   "family": "vox_truck",
+   "body": "flatbed_truck_dark",
+   "label": "Pritschen-Lkw",
+   "licence": "CC BY-SA 4.0 (theodd1in)"
+  }
+ },
+ "player": {
+  "car": "car1_red",
+  "bicycle": "bicycle_teal",
+  "car_tiles": [
+   "road",
+   "plaza",
+   "parking",
+   "concrete"
+  ],
+  "bicycle_blocked": [
+   "water",
+   "field"
+  ]
+ },
+ "private_cars": [
+  "car1_blue",
+  "car1_green",
+  "car1_grey",
+  "car1_silver",
+  "car1_white",
+  "car1_yellow",
+  "car1_black",
+  "van_blue",
+  "van_red",
+  "van_grey",
+  "van_white",
+  "vox_pickup_blue",
+  "vox_pickup_green",
+  "vox_pickup_orange",
+  "vox_pickup_white",
+  "vox_sports_blue",
+  "vox_sports_orange",
+  "vox_sedan_brown",
+  "vox_sedan_purple",
+  "vox_sedan_orange",
+  "vox_micro_yellow",
+  "vox_micro_green",
+  "vox_micro_purple",
+  "vox_estate_grey",
+  "vox_estate_blue"
+ ],
+ "traffic": {
+  "max_moving": 10,
+  "bus_from": 6,
+  "bus_to": 22,
+  "bus_every_min": 10,
+  "bus_stop_wait_s": 18,
+  "car_share_of_households": 0.5,
+  "car_min_savings_days": 15,
+  "yield_distance_px": 46,
+  "lane_offset_cells": 0.2,
+  "kerb_offset_cells": 0.36,
+  "errands_min": 8,
+  "errands_max": 12,
+  "errand_wait_min": 6,
+  "errand_wait_max": 25
+ }
+}

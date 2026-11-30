@@ -96,3 +96,10 @@ Lizenzen am **24.11.2026 direkt auf den Originalseiten geprüft**.
 
 ## 7. Vollständiges Inventar und Zustände (Living Assets)
 Die vollständige Liste aller Dateien der Pakete (7 901 Einträge, mit Maßen, Perspektive, Animation, Godot-Kompatibilität, Lizenz und möglicher Zustandsgruppe) steht in [living_assets/asset_inventory.csv](living_assets/asset_inventory.csv). Zustände, Produktionsstandard und Lizenzen: [living_assets/README.md](living_assets/README.md).
+
+## Fahrzeuge (0.13.0)
+| Quelle | Ort | Lizenz | Status |
+|---|---|---|---|
+| Penzilla City Builder, Ordner `Vehicles` (Front-/Rückansicht, Rad- und Lichtanimationen) | `assets/penzilla/vehicles` (nur im Build, über `tools/assets/penzilla_selection.json`) | Penzilla Standard Licence | ✅ integriert |
+| theodd1in – Simple Voxel Art Vehicles, More Simple Voxel Art Vehicles (Pack 2), Voxel Vehicles 2 (vom Projektinhaber bereitgestellt; ein Archiv war beim Hochladen abgeschnitten, 155 von 156 Dateien wurden gerettet) | `assets/vehicles/vox` (eigene Renders, 22 Modelle × 2 Ansichten); Originale nicht im Repository | CC BY-SA 4.0 (itch.io-Seiten am 30.11.2026 geprüft) | ✅ integriert, bearbeitet |
+| Fahrrad (eigene Grafik) | `assets/vehicles` | eigene Arbeit | ✅ |

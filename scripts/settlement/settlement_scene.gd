@@ -271,6 +271,7 @@ func _build_npcs() -> void:
 	sim = SettlementSim.create(record, data, int(GameClock.get_utc_unix()))
 	EconomyCore.ensure(record, data, SettlementCore.day_index(int(GameClock.get_utc_unix()), sim.offset_min()), sim.config)   # Phase 6
 	_emit_wallet.call_deferred()
+	_setup_traffic()
 	if WorldState.authority:
 		WorldState.authority.attach_hot(sim)   # tier S0/S1 while the scene is open
 	sim.store()
@@ -846,6 +847,147 @@ func _eco_action(bid: String, action_id: String) -> void:
 		EventBus.interaction_opened.emit(node._interactable.to_info())
 
 
+# --- vehicles and traffic (docs/VEHICLES_AND_TRAFFIC.md) ------------------------
+
+var traffic: Traffic
+var _my_vehicles: Dictionary = {}      # "car" / "bicycle" -> Vehicle (parked or driven)
+
+
+func is_driving() -> bool:
+	return player != null and player.is_driving()
+
+
+func _setup_traffic() -> void:
+	traffic = Traffic.new()
+	traffic.name = "Traffic"
+	add_child(traffic)
+	traffic.setup(self, data, objects)
+	_spawn_my_vehicles()
+	if not EventBus.vehicle_owned.is_connected(_on_vehicle_owned):
+		EventBus.vehicle_owned.connect(_on_vehicle_owned)
+	if player and not player.drive_exit_requested.is_connected(_exit_vehicle):
+		player.drive_exit_requested.connect(_exit_vehicle)
+
+
+func _on_vehicle_owned(_kind: String) -> void:
+	_spawn_my_vehicles()
+
+
+## The player's own vehicles (bought, Phase 6) stand where they were parked.
+func _spawn_my_vehicles() -> void:
+	var inv := EconomyCore.inventory(record, LocalProfile.player_id)
+	var saved: Dictionary = record.get("vehicles", {}).get(LocalProfile.player_id, {})
+	for item in ["car", "bicycle"]:
+		if int(inv.get(item, 0)) <= 0 or _my_vehicles.has(item):
+			continue
+		var v := Vehicle.create(str(Vehicle.data()["player"][item]))
+		var sp: Dictionary = saved.get(item, {})
+		if sp.has("pos"):
+			v.global_position = Vector2(float(sp["pos"][0]), float(sp["pos"][1]))
+			v.set_heading(Vector2(float(sp["dir"][0]), float(sp["dir"][1])))
+		else:
+			_default_parking(v, item)
+		var r := 34.0 if item == "car" else 18.0
+		var poly := PackedVector2Array()
+		for i in 10:
+			var a := TAU * i / 10
+			poly.append(Vector2(cos(a) * r, sin(a) * r * 0.6))
+		var it := Interactable.create("veh:" + item, "Dein " + v.label() if item == "car" else "Dein Fahrrad", poly)
+		it.text = "Dein eigenes Fahrzeug.\n\n[i]%s[/i]" % ("Fährt auf Straßen und Plätzen. Aussteigen: Aktionstaste." if item == "car" else "Fährt auf Wegen, Straßen, Plätzen und Wiesen. Absteigen: Aktionstaste.")
+		it.actions = [{"id": "vehicle:enter:" + item, "label": "Einsteigen und fahren" if item == "car" else "Aufsteigen und fahren"}]
+		it.approach_offset = Vector2(0, 14)
+		v.add_child(it)
+		objects.add_child(v)
+		_my_vehicles[item] = v
+
+
+func _default_parking(v: Vehicle, item: String) -> void:
+	var home := {}
+	for b in data.buildings:
+		if str(b.get("id", "")) == "bld_player_home":
+			home = b
+	var c := Traffic.road_near(traffic.road, home) if not home.is_empty() and not traffic.road.is_empty() else Vector2i(-1, -1)
+	if c.x < 0:
+		v.global_position = player.global_position + Vector2(40, 12)
+		return
+	var along := Vector2(1, 0) if traffic.road.has(c + Vector2i(1, 0)) or traffic.road.has(c - Vector2i(1, 0)) else Vector2(0, 1)
+	var side := Vector2(-along.y, along.x) * (0.36 if item == "car" else 0.62)
+	var g := Vector2(c) + Vector2(0.5, 0.5) + side
+	# park on the side of the road that faces the house
+	var hc: Vector2 = home.get("grid_v", Vector2.ZERO) + home.get("footprint_v", Vector2(2, 2)) * 0.5
+	if (Vector2(c) + Vector2(0.5, 0.5) - side).distance_to(hc) < g.distance_to(hc):
+		g = Vector2(c) + Vector2(0.5, 0.5) - side
+	v.global_position = Iso.grid_to_world(g)
+	v.set_heading(Iso.grid_to_world(along) - Iso.grid_to_world(Vector2.ZERO))
+
+
+func _drive_allowed(p: Vector2, item: String) -> bool:
+	var g := Iso.world_to_grid(p)
+	var x := int(floor(g.x))
+	var y := int(floor(g.y))
+	if not data.in_bounds(x, y):
+		return false
+	var tile := data.get_tile(x, y)
+	if item == "car":
+		return tile in Vehicle.data()["player"]["car_tiles"]
+	return not tile in Vehicle.data()["player"]["bicycle_blocked"]
+
+
+func _enter_vehicle(item: String) -> void:
+	if is_driving() or interior != null or not _my_vehicles.has(item):
+		return
+	var v: Vehicle = _my_vehicles[item]
+	for c in v.get_children():
+		if c is Interactable:
+			(c as Interactable).monitorable = false
+			(c as Interactable).visible = false
+	player.cancel_move_target()
+	player.global_position = v.global_position
+	v.get_parent().remove_child(v)
+	player.add_child(v)
+	player.move_child(v, 0)              # the rider is drawn over the bicycle
+	v.position = Vector2.ZERO
+	v.set_meta("item", item)
+	player.drive = {"speed": v.speed(), "vehicle": v, "allowed": func(p: Vector2) -> bool: return _drive_allowed(p, item)}
+	var rig: CharacterRig = player._visual.rig
+	if item == "car":
+		player._visual.visible = false
+	elif rig:
+		player._visual.position = Vector2(0, -9)
+		rig.play("sit_down", true)
+	EventBus.toast_requested.emit("Du fährst. Zum %s die Aktionstaste." % ("Aussteigen" if item == "car" else "Absteigen"))
+
+
+func _exit_vehicle() -> void:
+	if not is_driving():
+		return
+	var v: Vehicle = player.drive["vehicle"]
+	var item := str(v.get_meta("item", "car"))
+	player.drive = {}
+	var pos := player.global_position
+	player.remove_child(v)
+	objects.add_child(v)
+	v.global_position = pos
+	v.moving = false
+	for c in v.get_children():
+		if c is Interactable:
+			(c as Interactable).monitorable = true
+			(c as Interactable).visible = true
+	player._visual.visible = true
+	player._visual.position = Vector2.ZERO
+	if player._visual.rig:
+		player._visual.rig.play("idle", true)
+	# step out to the side (pavement)
+	var side := Vector2(-v.heading.y, v.heading.x) * 26.0
+	player.global_position = pos + side
+	if not record.has("vehicles"):
+		record["vehicles"] = {}
+	var mine: Dictionary = record["vehicles"].get(LocalProfile.player_id, {})
+	mine[item] = {"pos": [snappedf(pos.x, 0.1), snappedf(pos.y, 0.1)], "dir": [snappedf(v.heading.x, 0.001), snappedf(v.heading.y, 0.001)]}
+	record["vehicles"][LocalProfile.player_id] = mine
+	persist()
+
+
 func _emit_wallet() -> void:
 	if record.has("economy"):
 		var inv := EconomyCore.inventory(record, LocalProfile.player_id)
@@ -862,6 +1004,9 @@ func _on_interaction_action(interaction_id: String, action_id: String) -> void:
 			var res := WorldState.client.submit(cmd)
 			EventBus.toast_requested.emit("Die Verwaltung hat entschieden." if res.get("ok", false) else "Abgelehnt: " + str(res.get("reason", "")))
 			persist()
+		return
+	if action_id.begins_with("vehicle:enter:"):
+		_enter_vehicle(action_id.get_slice(":", 2))
 		return
 	if action_id.begins_with("eco:") and sim:
 		_eco_action(interaction_id.trim_suffix(":door"), action_id)
@@ -974,6 +1119,9 @@ const INTERIOR_OFFSET := Vector2(0, 60000)   # interiors live far below the town
 ## inside the entrance; the outside door closes behind.
 func enter_building(bid: String) -> void:
 	if _door_busy or interior != null or not building_nodes.has(bid):
+		return
+	if is_driving():
+		EventBus.toast_requested.emit("Erst aussteigen – dann kannst du hineingehen.")
 		return
 	var b: Building = building_nodes[bid]
 	var ikey := interior_key(bid)

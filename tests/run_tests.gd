@@ -654,6 +654,8 @@ func _run() -> void:
 	_test_dialog()
 	_test_council_seats()
 	_test_economy()
+	_test_vehicles()
+	_test_dev_tools()
 
 	print("")
 	print("Passed: %d  Failed: %d" % [_passed, _failed.size()])
@@ -2265,6 +2267,72 @@ func _test_economy() -> void:
 	SettlementCore.day_step(dd, data, cfg, day0 + 1, 60)
 	var used := float(dd["economy"]["stats"].get("materials_used", 0.0))
 	check(used > 0.0, "repairs use building materials from the workshop (%.1f units today)" % used)
+
+
+## Vehicles and traffic (docs/VEHICLES_AND_TRAFFIC.md).
+func _test_vehicles() -> void:
+	print("[vehicles and traffic]")
+	var cfg := SettlementSim.load_config()
+	var data := SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json")
+	var day0 := 20800
+	var r := {"settlement_id": "stl_veh_t", "npcs": NpcRoster.generate("stl_veh_t", data.buildings, cfg.get("founding_population", {}).get("composition", [])), "resident_player_ids": ["plr_a"], "region_factors": {"food": 1.0, "water": 1.0, "energy": 1.0, "materials": 1.0}}
+	SettlementCore.ensure(r, cfg, day0)
+	for d in 30:
+		SettlementCore.day_step(r, data, cfg, day0 + d, 60)
+	var cells := Traffic.road_cells(data)
+	var g := Traffic.road_grid(data, cells)
+	var items := StreetPlanner.new(data).plan()
+	var day := day0 + 29
+	var p1 := Traffic.plan(r, data, cells, g, day, items, 60)
+	var p2 := Traffic.plan(r, data, cells, g, day, items, 60)
+	check(not p1.is_empty() and JSON.stringify(p1) == JSON.stringify(p2), "traffic is planned deterministically from the settlement state (%d trips today)" % p1.size())
+	var on_road := true
+	for trip in p1:
+		for leg in trip["legs"]:
+			for c in leg:
+				on_road = on_road and cells.has(c)
+	check(on_road, "every trip drives on road cells only")
+	check(p1.any(func(t): return str(t["kind"]).begins_with("bus")) and p1.any(func(t): return t["kind"] == "mail_van" or posmod(day + 4, 7) in [0]), "the village bus runs through the bus stop; the mail van comes on working days")
+	var cars := Traffic.private_cars(r, data, cells)
+	r["economy"]["accounts"].keys().filter(func(k): return str(k).begins_with("hh:")).map(func(k): r["economy"]["accounts"][k] = 0)
+	var poor := Traffic.private_cars(r, data, cells)
+	check(cars.size() >= 1 and poor.is_empty(), "households own a car only when they can afford it (%d cars; none without savings)" % cars.size())
+	# emergencies: a fire today sends the fire engine (with flashing lights) to the building
+	r["core"]["events"].append({"t": SettlementCore.day_start_utc(day, 60), "kind": "fire", "npc": "", "data": {"building": "bld_house_2", "contained": true}})
+	var p3 := Traffic.plan(r, data, cells, g, day, items, 60)
+	var fire: Array = p3.filter(func(t): return t["kind"] == "fire_truck")
+	check(fire.size() == 1 and bool(fire[0].get("lights", false)) and (fire[0]["legs"][0] as Array).back() == Traffic.road_near(cells, data.buildings.filter(func(b): return b["id"] == "bld_house_2")[0]), "a fire sends the fire engine with flashing lights to the burning house")
+	# a trip's position is a function of time: it moves along, waits, and ends
+	var bus: Dictionary = p1.filter(func(t): return str(t["kind"]).begins_with("bus"))[0]
+	var a := Traffic.trip_state(bus, float(bus["t0"]) + 1.0, 220.0, 0.2)
+	var b := Traffic.trip_state(bus, float(bus["t0"]) + 3.0, 220.0, 0.2)
+	var e := Traffic.trip_state(bus, float(bus["t0"]) + 3600.0, 220.0, 0.2)
+	check(a["moving"] and Vector2(a["pos"]).distance_to(b["pos"]) > 300.0 and e["done"], "vehicles move along their route at their speed and finish the trip")
+	# vehicles: 4 directions from 2 sprites (front/back, mirrored)
+	var v := Vehicle.create("car1_red")
+	v.set_heading(Vector2(1, 0.57))
+	var f1: bool = v._body.flip_h
+	var s1 := v._side
+	v.set_heading(Vector2(-1, -0.57))
+	var s2 := v._side
+	v.set_heading(Vector2(-1, 0.57))
+	var f3: bool = v._body.flip_h
+	check(s1 == "front" and s2 == "back" and not f1 and f3, "a vehicle shows the right side for each of the four road directions")
+	v.free()
+
+
+## Developer test world (docs/DEV_TOOLS.md): locked by default, only the code
+## hash is stored, tools only work in the separate test world.
+func _test_dev_tools() -> void:
+	print("[developer test world]")
+	var was := bool(LocalProfile.get_setting("dev_unlocked", false))
+	LocalProfile.settings["dev_unlocked"] = false
+	var c := DevTools.cfg()
+	check(c.has("code_sha256") and not c.has("code") and str(c["code_sha256"]).length() == 64, "only a salted SHA-256 hash of the owner's code is in the repository")
+	check(not DevTools.check_code("") and not DevTools.check_code("WRONGCOD") and not DevTools.unlock("12345678") and not DevTools.is_unlocked(), "wrong codes are refused; locked by default")
+	check(not DevTools.in_dev_world() and DevTools.warp(3600.0, null) == "Nur in der Testwelt." and DevTools.set_all_buildings(null, "01_neu") == "Nur in der Testwelt.", "outside the test world no tool changes anything (time warp, building states)")
+	check(DevTools.dev_path() != WorldState.DEFAULT_SAVE_PATH, "the test world has its own save, separate from the real world")
+	LocalProfile.settings["dev_unlocked"] = was
 
 
 static func t0_social(day: int) -> int:

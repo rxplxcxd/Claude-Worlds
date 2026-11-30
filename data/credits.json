@@ -32,6 +32,20 @@
     "Concordium (Weltratssitz): eigene Grafik des WORLDS-Projekts, mit einem eigenen isometrischen Renderer im Stil der Penzilla-Außenwelt erzeugt (keine Fremd- oder Penzilla-Pixel). Inschriften gesetzt in Liberation Serif (SIL Open Font License).",
     "Schrift und Engine: Godot Engine (MIT-Lizenz)."
    ]
+  },
+  {
+   "title": "Fahrzeuge (Voxel)",
+   "lines": [
+    "[b]Voxel vehicles by theodd1in[/b] – https://theodd1in.itch.io/vehicles, „More Simple Voxel Art Vehicles“, https://theodd1in.itch.io/vehicles2",
+    "Lizenz: Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0) – https://creativecommons.org/licenses/by-sa/4.0/",
+    "Bearbeitet für WORLDS: mit eigenem Renderer in der Penzilla-Isometrie gerendert (2 Ansichten), auf Penzilla-Fahrzeuggröße skaliert, Farben angeglichen (Scheiben hellblau, Reifen pflaumengrau, Karosserie heller), Kontur ergänzt. Die bearbeiteten Bilder stehen ebenfalls unter CC BY-SA 4.0 (assets/vehicles/vox/LICENSE.md)."
+   ]
+  },
+  {
+   "title": "Eigene Fahrzeuge",
+   "lines": [
+    "Fahrrad: eigene Grafik (tools/art/vehicles.py) im Penzilla-Stil."
+   ]
   }
  ]
 }

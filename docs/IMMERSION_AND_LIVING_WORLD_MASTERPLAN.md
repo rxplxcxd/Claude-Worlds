@@ -568,7 +568,7 @@ Skala 1–5. „Komplexität“, „Leistung“ und „Aufwand“: 5 = hoch, als
 | 4 | Ambient-Tiere, Populationen, Nutz-/Haustiere, Ökowerte | ⬜ |
 | 5 | NPC-Wissen, Gerüchte, Biografie, Generationen, NPC↔NPC-Gespräche sichtbar | ⬜ |
 | 6 | Stadtidentität, Viertel | ⬜ |
-| 7 | Fahrzeuge in der Siedlung, Spieler fährt, Busse mit Fahrplan | in Arbeit (30.11.2026) |
+| 7 | Fahrzeuge in der Siedlung, Spieler fährt, Busse mit Fahrplan | ✅ umgesetzt (0.13.0) |
 | 7a | Bahn, Häfen, Flughäfen, Güterverkehr zwischen Siedlungen | ⬜ (Phase 8) |
 | 8 | Wirtschaft Phase 6 | ✅ umgesetzt (0.12.0) |
 | 8a | Krisen mit Ursachenprotokoll, Versorgungsnetze | ⬜ |
@@ -592,7 +592,7 @@ Die Liste wird bei jedem Auftrag fortgeschrieben. Die Phasenliste mit den übrig
 | Werkzeug | Eignung | Stand |
 |---|---|---|
 | **Eigener Renderer `tools/art/isorender.py`** (numpy/scipy) | Exakte Penzilla-Kamera (Raute 512 × 292, 34,8°/45°), Dreiton-Flächen, Pflaumen-Kontur `#2b0f2a`, prozedurale Oberflächen; auch gerade 3/4-Innenraumprojektion | ✅ – damit sind Concordium, Türen und Innenraum-Möbel entstanden |
-| **Voxel-Import (`.vox` MagicaVoxel)** | Voxel → Quader-Volumen → derselbe Renderer. Ideal für Fahrzeuge, Möbel, Requisiten; Quelle für Zuschnitte | ⬜ wird mit den Fahrzeugen gebaut |
+| **Voxel-Import (`.vox` MagicaVoxel)** | Voxel → Quader-Volumen → derselbe Renderer. Ideal für Fahrzeuge, Möbel, Requisiten; Quelle für Zuschnitte | ✅ `tools/art/voxel.py`, `voxel_vehicles.py` (0.13.0) |
 | **Paletten-Abgleich** | Farben werden auf die Penzilla-Palette (128–200 Töne, vorhanden) gezogen, kein Fremdfarbton | ✅ (Charakterpalette, Living Assets) |
 | **Automatische QA** (Kanten, Anker, Palette, Spielgröße, Kontaktbögen) | Prüft jedes Asset gegen die Regeln | ✅ (Living Assets G3) |
 | **Blender (headless, `blender -b -P`)** | Komplexe organische Formen, Sculpting, echte Meshes | ⬜ – `pip install bpy` wurde in dieser Umgebung abgelehnt. Installation (z. B. über apt) nur mit Zustimmung des Projektinhabers. Für den Penzilla-Look ist es **nicht nötig**: Der Stil lebt von klaren Grundkörpern, Kontur und Dreiton-Schattierung, die der eigene Renderer exakt trifft. Blender lohnt sich erst für Figuren oder Tiere mit Animation. |
@@ -647,4 +647,4 @@ Das ist vollständig in der Kommandozeile reproduzierbar, auch aus der iPhone-Ap
   - Systemwerte setzen: Vorräte, Bedürfnisse, Stimmung, Beziehungen, Preise, Bevölkerung (+/− NPC).
   - Leistungsanzeige (vorhanden) und Ereignisprotokoll live.
 - **Sicherheit:** Keine Entwicklerfunktion ist in der normalen Bedienung sichtbar oder ohne Code erreichbar. Befehle der Testwelt gehen nie an die echte Weltautorität.
-- **Einordnung:** Werkzeug, keine Spielmechanik. Darf jederzeit gebaut werden; wird mit diesem Auftrag umgesetzt (siehe ROADMAP).
+- **Einordnung:** Werkzeug, keine Spielmechanik. **Umgesetzt in 0.13.0** ([DEV_TOOLS.md](DEV_TOOLS.md)).

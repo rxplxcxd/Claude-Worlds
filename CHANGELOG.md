@@ -2,6 +2,34 @@
 
 Format angelehnt an „Keep a Changelog“. Versionen folgen `application/config/version` in `project.godot`.
 
+## [0.13.0] – Fahrzeuge und Verkehr (30.11.2026)
+Produktversion bleibt **v0.1**. Auf Wunsch des Projektinhabers ([VEHICLES_AND_TRAFFIC.md](docs/VEHICLES_AND_TRAFFIC.md)).
+
+### Hinzugefügt
+- **Fahrzeuge aus drei Quellen:**
+  - Penzilla City Builder, mit Rad- und Blaulicht-Animationen,
+  - theodd1in Voxel Vehicles (CC BY-SA 4.0, mit eigenem Renderer im Penzilla-Stil gerendert, Lizenz und Bearbeitung dokumentiert),
+  - eigenes Fahrrad.
+- **Verkehr aus dem Siedlungszustand:**
+  - Ortsbus alle 10 Minuten,
+  - Lkw des Handelspostens, Pritschen-Lkw, Tankwagen, Post, Müllabfuhr, Eiswagen am Wochenende, Streifenwagen,
+  - Löschfahrzeug und Rettungswagen nach Bränden und Unfällen,
+  - Privatautos der Haushalte, die sich eins leisten können (geparkt, mit Erledigungen über den Tag).
+- **Selbst fahren:** Auto und Fahrrad kaufen, einsteigen, fahren, aussteigen; der Parkplatz bleibt gespeichert.
+- **Asset-Pipeline:** Voxel-Import (`tools/art/voxel.py`, `tools/art/voxel_vehicles.py`).
+- **Entwickler-Testwelt** (nur für den Projektinhaber, [DEV_TOOLS.md](docs/DEV_TOOLS.md)):
+  - per Code freigeschaltet, im Repository nur der Hash,
+  - getrennter Spielstand mit eigener Uhr,
+  - Zeit vorspulen bis 5 Jahre (echte Tagesschritte),
+  - Gebäudezustände setzen (neu bis ausgebrannt),
+  - Versorgung, Geld, Einwohner und Brände steuern.
+
+### Behoben
+- Neuzugezogene konnten denselben Vornamen wie jemand im Ort bekommen.
+
+### Tests
+- 7 neue Tests für Fahrzeuge und Verkehr, 4 für die Entwickler-Testwelt.
+
 ## [0.12.0] – Phase 6: Wirtschaft (30.11.2026)
 Produktversion bleibt **v0.1**. Freigegeben durch den Projektinhaber am 30.11.2026 ([ECONOMY_SYSTEM.md](docs/ECONOMY_SYSTEM.md)).
 

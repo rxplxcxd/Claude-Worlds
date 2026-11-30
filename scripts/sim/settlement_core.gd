@@ -676,7 +676,10 @@ static func new_settler(record: Dictionary, data: SettlementData, cfg: Dictionar
 	var types := building_types(record, data)
 	if job != "":
 		role = role_for_function(str(models.get(types.get(job, ""), {}).get("function", "")))
-	var rec := NpcRoster.make_identity(sid, n, role, job, home, rng)
+	var taken := {}                     # newcomers get a first name nobody here has
+	for r0 in alive_npcs(record):
+		taken[str(r0.get("name", "")).get_slice(" ", 0)] = true
+	var rec := NpcRoster.make_identity(sid, n, role, job, home, rng, taken)
 	var ar: Array = cfg.get("demography", {}).get("arrival_age", [18, 45])
 	NpcBrain.ensure_profile(rec, cfg, 0)
 	rec["alive"] = true

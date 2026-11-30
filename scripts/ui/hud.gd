@@ -176,6 +176,10 @@ func _build_top_right() -> void:
 	map.name = "MapButton"
 	map.pressed.connect(func() -> void: map_requested.emit())
 	buttons.add_child(map)
+	var build := _make_button("Bauen", "Bauen: Häuser, Läden, Straßen (Phase 7)")
+	build.name = "BuildButton"
+	build.pressed.connect(func() -> void: EventBus.build_mode_requested.emit())
+	buttons.add_child(build)
 	var center := _make_button("Fokus", "Kamera auf Spielfigur zentrieren")
 	center.pressed.connect(func() -> void: EventBus.camera_recenter_requested.emit())
 	buttons.add_child(center)
@@ -312,6 +316,28 @@ func _build_menu() -> void:
 		LocalProfile.set_setting("graphics_profile", GraphicsProfile.ORDER[i])
 		LocalProfile.save_profile())
 	box.add_child(gfx)
+	# multiplayer test (docs/MULTIPLAYER_FOUNDATION.md): off by default
+	var mp_row := HBoxContainer.new()
+	mp_row.add_theme_constant_override("separation", 8)
+	box.add_child(mp_row)
+	var mp := CheckButton.new()
+	mp.name = "MultiplayerToggle"
+	mp.text = "Mehrspieler (Test)"
+	mp.focus_mode = Control.FOCUS_NONE
+	mp.button_pressed = NetPresence.enabled()
+	mp_row.add_child(mp)
+	var mp_url := LineEdit.new()
+	mp_url.text = NetPresence.server_url()
+	mp_url.placeholder_text = NetPresence.DEFAULT_URL
+	mp_url.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mp_url.custom_minimum_size = Vector2(0, 40)
+	mp_row.add_child(mp_url)
+	mp.toggled.connect(func(on: bool) -> void:
+		var u := mp_url.text.strip_edges()
+		LocalProfile.set_setting(NetPresence.SETTING_URL, u if u.begins_with("ws://") or u.begins_with("wss://") else NetPresence.DEFAULT_URL)
+		LocalProfile.set_setting(NetPresence.SETTING_ON, on)
+		LocalProfile.save_profile()
+		EventBus.multiplayer_setting_changed.emit())
 	if CharacterCatalog.is_available():
 		var edit_char := Button.new()
 		edit_char.text = "Figur bearbeiten"

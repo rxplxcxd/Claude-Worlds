@@ -14,6 +14,10 @@ const SOLID_RADIUS := {
 	"water_tower": 22.0, "garden": 0.0, "crop": 0.0,
 	"street_sign": 5.0, "traffic_sign": 5.0, "trash_small": 6.0, "bus_stop": 22.0,
 	"tent": 30.0,
+	# Phase 7 decoration (fences and shrubs are walk-through: they stand on
+	# the edges of gardens)
+	"table_set": 14.0, "parasol": 4.0, "sculpture": 16.0, "swingset": 20.0, "trash_large": 8.0,
+	"planter": 5.0, "palm": 12.0, "pine": 12.0, "container": 30.0, "boards": 10.0,
 }
 
 var kind: String = "tree"
@@ -31,6 +35,7 @@ var _anchor_shift := Vector2.ZERO
 func setup(entry: Dictionary, p_variant: float = 0.0) -> void:
 	kind = entry.get("kind", "tree")
 	variant = p_variant
+	flip = bool(entry.get("flip", false))
 	position = Iso.grid_to_world(entry["grid_v"])
 	name = "%s_%d" % [kind, get_instance_id()]
 	collision_layer = 1
@@ -116,10 +121,17 @@ func _process(_delta: float) -> void:
 		_apply_sprite(_lamp_on_info if lit else _lamp_off_info)
 
 
+var flip := false
+
+
 func _apply_sprite(info: Dictionary) -> void:
 	_sprite.texture = info["texture"]
 	_sprite.scale = Vector2.ONE * float(info["scale"])
 	_sprite.position = info["offset"] + _anchor_shift
+	if flip:
+		# mirrored about the anchor (fences along the other road direction)
+		_sprite.flip_h = true
+		_sprite.position.x = -(info["offset"].x + _sprite.texture.get_width() * _sprite.scale.x) + _anchor_shift.x
 
 
 static func _scaled(poly: PackedVector2Array, f: float) -> PackedVector2Array:

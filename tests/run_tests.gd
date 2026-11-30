@@ -656,6 +656,8 @@ func _run() -> void:
 	_test_economy()
 	_test_vehicles()
 	_test_dev_tools()
+	_test_property()
+	await _test_net()
 
 	print("")
 	print("Passed: %d  Failed: %d" % [_passed, _failed.size()])
@@ -680,7 +682,7 @@ func _test_living_world() -> void:
 	var rec_a: Dictionary = mk.call("stl_lwtest")
 	var rec_b: Dictionary = mk.call("stl_lwtest")
 	var a := SettlementSim.create(rec_a, data, t0, cfg, 60)
-	var b := SettlementSim.create(rec_b, data, t0, cfg, 60)
+	var b := SettlementSim.create(rec_b, SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json"), t0, cfg, 60)   # own map data: settlements build on it (Phase 7)
 	a.advance_to(t0 + 3 * 86400)
 	# b: many irregular small steps (LOD switches, frame ticks) to the same time
 	var tt := t0
@@ -690,7 +692,7 @@ func _test_living_world() -> void:
 		tt = mini(t0 + 3 * 86400, tt + rng.randi_range(1, 5400))
 		b.advance_to(tt)
 	check(JSON.stringify(a.states) == JSON.stringify(b.states) and JSON.stringify(rec_a["core"]) == JSON.stringify(rec_b["core"]), "advance in one jump == advance in many small steps (micro and day steps)")
-	var c := SettlementSim.create(mk.call("stl_lwtest"), data, t0, cfg, 60)
+	var c := SettlementSim.create(mk.call("stl_lwtest"), SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json"), t0, cfg, 60)
 	c.advance_to(t0 + 3 * 86400)
 	check(JSON.stringify(a.states) == JSON.stringify(c.states), "simulation is deterministic")
 	# Friday (t0 + 3 days = Fri 00:00 local): duty roster from the operating models
@@ -735,9 +737,9 @@ func _test_living_world() -> void:
 	for e in a.advance_to(fri + 48 * 3600):
 		acts[e.get("act", "")] = true
 	check(acts.has("socialize") and acts.has("leisure") and acts.has("eat_home") and acts.has("work") and acts.has("sleep") and acts.has("pause"), "daily life uses work, breaks, meals, plaza, green spaces and sleep (%s)" % str(acts.keys()))
-	_test_personality_effects(data, cfg, t0, mk)
-	_test_health_and_duty(data, cfg, t0, mk)
-	_test_macro_equivalence(data, cfg, t0, mk)
+	_test_personality_effects(SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json"), cfg, t0, mk)   # own map data (Phase 7)
+	_test_health_and_duty(SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json"), cfg, t0, mk)   # own map data (Phase 7)
+	_test_macro_equivalence(SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json"), cfg, t0, mk)   # own map data (Phase 7)
 	# navigation
 	var nav := a.nav
 	var reach := true
@@ -756,7 +758,9 @@ func _test_living_world() -> void:
 	# persistence round trip
 	a.store()
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(rec_a))
-	var reloaded := SettlementSim.create(saved, data, a.simulated_at, cfg, 60)
+	var data_re := SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json")
+	data_re.apply_record(saved)        # as the game loads a settlement
+	var reloaded := SettlementSim.create(saved, data_re, a.simulated_at, cfg, 60)
 	check(JSON.stringify(reloaded.states) == JSON.stringify(a.states) and JSON.stringify(reloaded.record["core"]) == JSON.stringify(JSON.parse_string(JSON.stringify(rec_a["core"]))), "living world survives save/load (JSON)")
 	# absence: 3 days offline, then catch up (event-driven, fast, identical)
 	var t_back := a.simulated_at + 3 * 86400
@@ -769,7 +773,7 @@ func _test_living_world() -> void:
 	a.store()
 	var far_rec: Dictionary = JSON.parse_string(JSON.stringify(rec_a))
 	us = Time.get_ticks_usec()
-	var far := SettlementSim.create(far_rec, data, a.simulated_at + 120 * 86400, cfg, 60)
+	var far := SettlementSim.create(far_rec, SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json"), a.simulated_at + 120 * 86400, cfg, 60)
 	var far_ms := (Time.get_ticks_usec() - us) / 1000.0
 	check(far.simulated_at == a.simulated_at + 120 * 86400 and int(far_rec["core"]["day"]) == SettlementCore.day_index(far.simulated_at, 60) and far.states.size() == far.roster.size(), "120 days of absence: all 120 day steps processed, state is current (%.0f ms)" % far_ms)
 	# LOD: rendering never changes the simulation
@@ -807,7 +811,7 @@ func _test_living_world() -> void:
 		big_roster.append(r0)
 	var big := {"settlement_id": "stl_scale", "npcs": big_roster, "founded_at_unix": t0, "time_zone": {"name": "Test/CET", "offset_min": 60}}
 	us = Time.get_ticks_usec()
-	var bs := SettlementSim.create(big, data, t0, cfg, 60)
+	var bs := SettlementSim.create(big, SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json"), t0, cfg, 60)
 	var ev := bs.advance_to(t0 + 86400)
 	var big_ms := (Time.get_ticks_usec() - us) / 1000.0
 	print("       1000 NPCs: warm-up + 1 simulated day = %.0f ms, %d events (%.1f µs/event)" % [big_ms, ev.size(), big_ms * 1000.0 / maxf(1.0, ev.size())])
@@ -1407,9 +1411,10 @@ func _test_macro_equivalence(data: SettlementData, cfg: Dictionary, t0: int, mk:
 	for r in cold["npcs"]:
 		NpcBrain.ensure_profile(r, cfg, t0)
 	SettlementCore.ensure(cold, cfg, day0 - 1)
+	var data_cold := SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json")   # own map data (Phase 7)
 	for d in range(day0 - 1, day0 + 22):
 		if int(cold["core"]["day"]) < d:
-			SettlementCore.day_step(cold, data, cfg, d, 60)
+			SettlementCore.day_step(cold, data_cold, cfg, d, 60)
 	var macro_view := func(rec: Dictionary) -> String:
 		var people := []
 		for r in rec["npcs"]:
@@ -1978,8 +1983,9 @@ func _test_social_life() -> void:
 	for d in 360:
 		SettlementCore.day_step(a, data, cfg, day0 + d, 60)
 	var ms := (Time.get_ticks_usec() - us) / 1000.0
+	var data_b := SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json")     # each settlement builds on its own map (Phase 7)
 	for d in 360:
-		SettlementCore.day_step(b, data, cfg, day0 + d, 60)
+		SettlementCore.day_step(b, data_b, cfg, day0 + d, 60)
 	check(JSON.stringify(a["social"]) == JSON.stringify(b["social"]) and JSON.stringify(a["npcs"]) == JSON.stringify(b["npcs"]), "social life is reproducible (same seeds, same relationships, families and groups)")
 	var day := day0 + 359
 	var edges: Dictionary = a["social"]["edges"]
@@ -2168,8 +2174,9 @@ func _test_economy() -> void:
 		SettlementCore.day_step(a, data, cfg, day0 + d, 60)
 		lowest_food = mini(lowest_food, int(a["economy"]["prices"]["food"]))
 		highest_food = maxi(highest_food, int(a["economy"]["prices"]["food"]))
+	var data_b := SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json")     # each settlement builds on its own map (Phase 7)
 	for d in 120:
-		SettlementCore.day_step(b, data, cfg, day0 + d, 60)
+		SettlementCore.day_step(b, data_b, cfg, day0 + d, 60)
 	var ec: Dictionary = a["economy"]
 	check(EconomyCore.total_money(a) == m0, "money is conserved: 120 days of wages, sales, imports, exports – the sum over all accounts incl. the outside world is unchanged")
 	check(JSON.stringify(a["economy"]) == JSON.stringify(b["economy"]), "the economy is deterministic (same seeds, same books)")
@@ -2206,7 +2213,8 @@ func _test_economy() -> void:
 	var debt1 := int(ec.get("debt", 0))
 	check(debt1 > 0 and (a["core"]["events"] as Array).filter(func(e): return e["kind"] == "quit_unpaid").size() == unpaid_before, "an empty community fund borrows so that public wages and water/energy are always paid")
 	var peak := debt1
-	for d in range(133, 230):
+	# (a town that has grown by itself – Phase 7 – needs longer to repay)
+	for d in range(133, 300):
 		SettlementCore.day_step(a, data, cfg, day0 + d, 60)
 		peak = maxi(peak, int(ec.get("debt", 0)))
 	check(int(ec.get("debt", 0)) < peak and EconomyCore.total_money(a) == m0, "after refilling the stores the loan is paid back from the community's income, money is still conserved (peak %s, left %s)" % [EconomyCore.fmt(peak), EconomyCore.fmt(int(ec.get("debt", 0)))])
@@ -2335,5 +2343,190 @@ func _test_dev_tools() -> void:
 	LocalProfile.settings["dev_unlocked"] = was
 
 
+## Phase 7 – property and construction (docs/CONSTRUCTION_SYSTEM.md).
+func _test_property() -> void:
+	print("[property & construction – phase 7]")
+	var cfg := SettlementSim.load_config()
+	var cat := PropertyCore.catalog()
+	var nv := 0
+	var anchors_ok := true
+	for k in cat["kinds"]:
+		for v in cat["kinds"][k]["variants"]:
+			nv += 1
+			var fp: Array = v["footprint"]
+			var w := float(v["size_src"][0])
+			anchors_ok = anchors_ok and is_equal_approx(float(v["anchor_src"][0]), w * float(fp[0]) / float(fp[0] + fp[1])) and int(w) == {1: 512, 2: 768, 4: 1024}[int(fp[0]) * int(fp[1])]
+	check(cat["kinds"].size() >= 30 and nv >= 120 and anchors_ok, "construction catalog: %d kinds, %d Penzilla variants, footprint and anchor follow the canvas convention" % [cat["kinds"].size(), nv])
+	var data := SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json")
+	var day0 := 20800
+	var r := {"settlement_id": "stl_prop_t", "npcs": NpcRoster.generate("stl_prop_t", data.buildings, cfg.get("founding_population", {}).get("composition", [])), "resident_player_ids": ["plr_a"], "founder_player_id": "plr_a", "admin_player_ids": ["plr_a"], "region_factors": {"food": 1.0, "water": 1.0, "energy": 1.0, "materials": 1.0}}
+	SettlementCore.ensure(r, cfg, day0)
+	SettlementCore.day_step(r, data, cfg, day0, 60)
+	var m0 := EconomyCore.total_money(r)
+	check(PropertyCore.check_place(r, data, "house", 0, Vector2i(12, 5)) != "" and PropertyCore.check_place(r, data, "house", 0, Vector2i(5, 3)) != "" and PropertyCore.check_place(r, data, "house", 0, Vector2i(9, 6)) != "", "no building on roads, water or other buildings")
+	var spot := PropertyCore.best_spot(r, data, "house")
+	check(not spot.is_empty() and PropertyCore.check_place(r, data, "house", int(spot["variant"]), spot["grid"]) == "", "a free plot with access to a road is found (%s)" % str(spot.get("grid", "")))
+	check(PropertyCore.check_place(r, data, "road", 0, Vector2i(2, 2)) != "", "a new road must join the existing network")
+	r["economy"]["accounts"]["world"] = int(r["economy"]["accounts"]["world"]) - 3000000
+	r["economy"]["accounts"]["player:plr_a"] = int(r["economy"]["accounts"]["player:plr_a"]) + 3000000
+	var before := EconomyCore.balance(r, "player:plr_a")
+	var res := PropertyCore.plan(r, data, "player:plr_a", "house", int(spot["variant"]), spot["grid"], day0 + 1, 0, true)
+	var price: Dictionary = res.get("price", {})
+	check(res["ok"] and EconomyCore.balance(r, "player:plr_a") == before - int(price["total"]) and EconomyCore.total_money(r) == m0, "a player plans a house: building, land and materials are paid (%s), money is conserved" % EconomyCore.fmt(int(price.get("total", 0))))
+	var mat := float(r["core"]["stocks"]["materials"])
+	r["core"]["stocks"]["materials"] = 0.0
+	PropertyCore.day_step(r, data, cfg, day0 + 1, 0, 12.0, [])
+	var pj: Dictionary = r["property"]["projects"].values()[0]
+	check(float(pj["hours_done"]) == 0.0 and pj.has("waiting_since"), "without building materials the site waits")
+	r["core"]["stocks"]["materials"] = mat
+	var cap0: int = SettlementCore.housing_capacity(r, data, cfg).values().reduce(func(a, b): return a + b, 0)
+	var stages := {}
+	for d in range(2, 40):
+		SettlementCore.day_step(r, data, cfg, day0 + d, 60)
+		for p in r["property"]["projects"].values():
+			stages[p["stage"]] = true
+		if r["property"]["projects"].is_empty():
+			break
+	var built: Array = r["property"]["buildings"].filter(func(e): return PropertyCore.parcel_of(r, e["id"]).get("owner", "") == "player:plr_a")
+	var cap1: int = SettlementCore.housing_capacity(r, data, cfg).values().reduce(func(a, b): return a + b, 0)
+	check(stages.has("site") and stages.has("shell") and built.size() == 1 and cap1 > cap0, "builders work through site and shell; the finished house belongs to the player and adds homes (%d → %d)" % [cap0, cap1])
+	check(data.buildings.any(func(b): return b["id"] == built[0]["id"]) and InteriorGenerator.type_for_building(str(built[0]["type"]), built[0]) == "house", "the new house is part of the settlement data and has a generated interior")
+	check(PropertyCore.move_in(r, "plr_a", built[0]["id"], 0)["ok"] and r["property"]["player_home"]["plr_a"] == built[0]["id"] and not PropertyCore.move_in(r, "plr_b", built[0]["id"], 0)["ok"], "the owner can move in; nobody else")
+	# persistence: a reloaded settlement has the building again
+	var copy: Dictionary = JSON.parse_string(JSON.stringify(r))
+	var data2 := SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json")
+	data2.apply_record(copy)
+	check(data2.buildings.any(func(b): return b["id"] == built[0]["id"]), "built buildings survive saving and loading")
+	# a shop opens as a business, a road becomes part of the road network
+	var sp2 := PropertyCore.best_spot(r, data, "street_stand")
+	var res2 := PropertyCore.plan(r, data, "settlement", "street_stand", 1, sp2["grid"], day0 + 41, 0, true)
+	var rc := Vector2i(-1, -1)
+	for y in range(1, 25):
+		for x in range(1, 25):
+			if rc.x < 0 and PropertyCore.check_place(r, data, "road", 0, Vector2i(x, y)) == "":
+				rc = Vector2i(x, y)
+	var res3 := PropertyCore.plan(r, data, "settlement", "road", 0, rc, day0 + 41, 0, true)
+	for d in range(41, 90):
+		SettlementCore.day_step(r, data, cfg, day0 + d, 60)
+		if r["property"]["projects"].is_empty():
+			break
+	var shop: Array = r["property"]["buildings"].filter(func(e): return e["kind"] == "street_stand")
+	if not (res2["ok"] and res3["ok"]):
+		print("       ", res2.get("reason", ""), " / ", res3.get("reason", ""), " road cell ", rc)
+	check(res2["ok"] and res3["ok"] and shop.size() == 1 and r["economy"]["businesses"].has(shop[0]["id"]) and data.get_tile(rc.x, rc.y) == "road" and Traffic.road_cells(data).has(rc), "a flower stand opens as a business; a new road joins the traffic network")
+	# permits through the world authority: residents' plans wait for the administration
+	var recs: Array = [{"settlement_id": "stl_prop_auth", "template_path": "res://data/settlement_templates/founding_basic.json", "founder_player_id": "plr_f",
+		"resident_player_ids": ["plr_f", "plr_g"], "admin_player_ids": ["plr_f"], "founded_at_unix": 1795000000, "time_zone": {"name": "Test/CET", "offset_min": 60}}]
+	var auth := WorldAuthority.create(func(): return recs, func(): return 1795000000 + 86400 * 2, cfg)
+	auth.ensure_population(recs[0])
+	var cf := LocalWorldClient.connect_to(auth, "plr_f")
+	var cg := LocalWorldClient.connect_to(auth, "plr_g")
+	cg.submit({"kind": "talk", "settlement_id": "stl_prop_auth", "payload": {"npc_id": recs[0]["npcs"][1]["npc_id"], "topic": "chat"}})
+	var sp3 := PropertyCore.best_spot(recs[0], auth.data_for(recs[0]), "garden")
+	var g1 := cg.submit({"kind": "plan_construction", "settlement_id": "stl_prop_auth", "payload": {"kind": "garden", "variant": 0, "grid": [sp3["grid"].x, sp3["grid"].y]}})
+	var g2 := cg.submit({"kind": "plan_construction", "settlement_id": "stl_prop_auth", "payload": {"kind": "school", "variant": 0, "grid": [2, 2], "for_community": true}})
+	var pid := str(g1.get("result", {}).get("project", ""))
+	var g3 := cg.submit({"kind": "approve_construction", "settlement_id": "stl_prop_auth", "payload": {"project": pid}})
+	var g4 := cf.submit({"kind": "approve_construction", "settlement_id": "stl_prop_auth", "payload": {"project": pid}})
+	check(g1.get("ok", false) and str(g1["result"]["stage"]) == "planned" and not g2.get("ok", true) and not g3.get("ok", true) and g4.get("ok", false), "a resident's plan waits for the permit; only the administration approves or builds for the community")
+	var bal := EconomyCore.balance(recs[0], "player:plr_g")
+	var g5 := cg.submit({"kind": "cancel_construction", "settlement_id": "stl_prop_auth", "payload": {"project": pid}})
+	check(g5.get("ok", false) and EconomyCore.balance(recs[0], "player:plr_g") > bal, "a plan that has not started can be withdrawn – the money comes back")
+	# urbanisation: when homes run out the community builds
+	var u := {"settlement_id": "stl_prop_u", "npcs": NpcRoster.generate("stl_prop_u", data2.buildings, cfg.get("founding_population", {}).get("composition", [])), "resident_player_ids": ["plr_a"], "founder_player_id": "plr_a", "region_factors": {"food": 1.0, "water": 1.0, "energy": 1.0, "materials": 1.0}}
+	SettlementCore.ensure(u, cfg, day0)
+	var grew := false
+	for d in 200:
+		var evs := SettlementCore.day_step(u, data2, cfg, day0 + d, 60)
+		if evs.any(func(e): return e["kind"] == "community_builds"):
+			grew = true
+			break
+	check(grew, "urbanisation: the community starts building by itself when the settlement needs it")
+
+
 static func t0_social(day: int) -> int:
 	return day * 86400 - 3600
+
+
+## Multiplayer foundation (docs/MULTIPLAYER_FOUNDATION.md): protocol and a
+## real loopback server with two clients.
+func _wait_until(cond: Callable, sessions: Array, max_frames := 240) -> bool:
+	for i in max_frames:
+		for s in sessions:
+			(s as NetSession).poll()
+		if cond.call():
+			return true
+		await get_tree().process_frame
+	return false
+
+
+func _test_net() -> void:
+	print("[multiplayer foundation]")
+	var blocked: Array = ["idiot"]
+	check(NetProtocol.clean_chat("  Hallo\u0007 du Idiot!\n ", 240, blocked) == "Hallo du *****!", "chat: control characters removed, blocked word masked (any case)")
+	check(NetProtocol.clean_chat("x".repeat(500), 240, blocked).length() == 240, "chat: length capped")
+	check(NetProtocol.decode_client("{\"t\":\"hack\"}", 8192).is_empty() and NetProtocol.decode_client("kein json", 8192).is_empty() and NetProtocol.decode_client("{\"t\":\"ping\",\"x\":\"" + "ä".repeat(5000) + "\"}", 8192).is_empty(), "protocol: unknown types, non-JSON and oversized (bytes) messages are dropped")
+	var tok := NetProtocol.hmac_token("geheim", "plr_a")
+	check(tok.length() == 64 and tok != NetProtocol.hmac_token("geheim", "plr_b") and tok != NetProtocol.hmac_token("anders", "plr_a"), "auth: HMAC token bound to player and secret")
+	check(NetProtocol.same_token(tok, NetProtocol.hmac_token("geheim", "plr_a")) and not NetProtocol.same_token(tok, tok.substr(0, 63) + "0"), "auth: constant-time token comparison")
+	# loopback server
+	var store := "user://test_net_server.json"
+	if FileAccess.file_exists(store):
+		DirAccess.remove_absolute(store)
+	var server := SimServer.new()
+	server.storage_path = store
+	server.port_override = 18799
+	add_child(server)
+	var a := NetSession.new()
+	var b := NetSession.new()
+	add_child(a)
+	add_child(b)
+	var got := {"profiles_a": [], "chat_b": [], "notice_b": [], "presence_b": []}
+	a.profiles_received.connect(func(pl: Array) -> void: (got["profiles_a"] as Array).append_array(pl))
+	b.chat_received.connect(func(m: Dictionary) -> void: (got["chat_b"] as Array).append(m))
+	b.notice.connect(func(t: String) -> void: (got["notice_b"] as Array).append(t))
+	b.presence_updated.connect(func(pl: Array) -> void: (got["presence_b"] as Array).append_array(pl))
+	a.open("ws://127.0.0.1:18799", "plr_net_test_a", "Anna", {})
+	var ok_a: bool = await _wait_until(func(): return not a.welcomed_info.is_empty(), [a])
+	b.open("ws://127.0.0.1:18799", "plr_net_test_b", "Ben", {})
+	var ok_b: bool = await _wait_until(func(): return not b.welcomed_info.is_empty(), [a, b])
+	check(ok_a and ok_b and str(a.welcomed_info.get("settlement_id", "")) == "stl_server_test" and "resident" in a.welcomed_info.get("roles", []), "server: dev login from this machine, newcomers join the test settlement as residents")
+	check(await _wait_until(func(): return (got["profiles_a"] as Array).any(func(x): return x.get("id", "") == "plr_net_test_b" and x.get("name", "") == "Ben"), [a, b]), "presence: others get the newcomer's name and look once (profiles)")
+	# movement plausibility: a teleport is clamped, not trusted
+	a.send_presence("stl_server_test", Vector2(0, 0), 6, "idle")
+	await _wait_until(func(): return false, [a, b], 6)
+	a.send_presence("stl_server_test", Vector2(100000, 0), 6, "walk")
+	await _wait_until(func(): return false, [a, b], 6)
+	var srv_pos := Vector2.ZERO
+	for id in server._peers:
+		if server._peers[id]["player_id"] == "plr_net_test_a":
+			srv_pos = server._peers[id]["presence"].get("pos", Vector2.ZERO)
+	check(srv_pos.x > 0.0 and srv_pos.x < 2000.0, "presence: teleport clamped by the server (%.0f px instead of 100000)" % srv_pos.x)
+	check(await _wait_until(func(): return (got["presence_b"] as Array).any(func(x): return x.get("id", "") == "plr_net_test_a" and not x.has("appearance")), [a, b]), "presence: others see the player – movement only, no profile data per update")
+	# chat is cleaned by the server
+	a.chat("Du Idiot\u0001")
+	check(await _wait_until(func(): return (got["chat_b"] as Array).any(func(m): return str(m.get("text", "")) == "Du *****" and str(m.get("from", "")) == "plr_net_test_a"), [a, b]), "chat: delivered to the settlement, cleaned by the server")
+	# chat rate limit
+	for i in 20:
+		b.chat("spam %d" % i)
+	check(await _wait_until(func(): return (got["notice_b"] as Array).any(func(t): return "schnell" in str(t)), [a, b]), "chat: rate limit per player")
+	# rights: a plain resident may not moderate; the command issuer is the connection
+	b.moderate("mute", "plr_net_test_a", 10)
+	await _wait_until(func(): return false, [a, b], 10)
+	check(not server._muted.has("plr_net_test_a"), "moderation: refused without moderator/administration role")
+	var res := {}
+	a.command_result.connect(func(_id: String, r: Dictionary) -> void: res.merge(r, true))
+	a._send({"t": "cmd", "command": {"command_id": "cmd_net_spoof01", "kind": "approve_construction", "settlement_id": "stl_server_test", "issuer": "plr_founder", "payload": {"project": "x"}}})
+	check(await _wait_until(func(): return res.has("ok"), [a, b]) and not res["ok"], "commands: the issuer is the connection – a spoofed admin issuer is refused (%s)" % str(res.get("reason", "")))
+	var hello_again := []
+	a.notice.connect(func(t: String) -> void: hello_again.append(t))
+	a._send({"t": "hello", "protocol": NetProtocol.VERSION, "player_id": "plr_founder", "name": "x"})
+	check(await _wait_until(func(): return hello_again.has("already logged in"), [a, b]), "auth: one identity per connection (second hello refused)")
+	a.close()
+	b.close()
+	await _wait_until(func(): return false, [a, b], 10)
+	a.queue_free()
+	b.queue_free()
+	server.queue_free()
+	await get_tree().process_frame
+	DirAccess.remove_absolute(store)

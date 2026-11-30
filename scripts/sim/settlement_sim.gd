@@ -55,6 +55,9 @@ static func create(p_record: Dictionary, p_data: SettlementData, now: int, p_con
 	s.offset_override = p_offset_override
 	s.record = p_record
 	s.data = p_data
+	# Phase 7 state first (parcels, decoration of the founding buildings), so
+	# the walk grid is the same before and after saving/loading
+	PropertyCore.ensure(p_record, p_data)
 	s.nav = NavGrid.build(p_data, s.config)
 	var nc: Dictionary = p_record.get("nav_changes", {})
 	if not nc.is_empty():
@@ -66,6 +69,8 @@ static func create(p_record: Dictionary, p_data: SettlementData, now: int, p_con
 	var start := int(p_record.get("sim", {}).get("simulated_at", now - MICRO_WINDOW_S))
 	SettlementCore.ensure(p_record, s.config, SettlementCore.day_index(mini(start, now), s.offset_min()))
 	s._rebuild_roster()
+	# the grid above already shows the current town: rebuild only on changes
+	s._property_rev = int(p_record.get("property", {}).get("rev", 0))
 	s._load_states(now)
 	s.advance_to(now)
 	return s
@@ -86,6 +91,19 @@ func offset_min() -> int:
 	if offset_override != -99999:
 		return offset_override
 	return WorldAuthority.settlement_offset(record)   # identical for every viewer
+
+
+var _property_rev := -1
+
+
+## Rebuilds the walk grid and the NPC contexts after the town changed
+## (new buildings, roads – Phase 7). Closed paths stay closed.
+func rebuild_nav() -> void:
+	nav = NavGrid.build(data, config)
+	var nc: Dictionary = record.get("nav_changes", {})
+	if not nc.is_empty():
+		nav.set_closed(nc.get("closed", []), int(nc.get("version", 0)))
+	_rebuild_roster()
 
 
 func _rebuild_roster() -> void:
@@ -186,6 +204,11 @@ func macro_until(t: int) -> Array:
 func _day_step(day: int, off: int) -> Array:
 	var ev := SettlementCore.day_step(record, data, config, day, off)
 	_plan_cache.clear()
+	# Phase 7: a finished building or road changes the walkable town
+	var rev := int(record.get("property", {}).get("rev", 0))
+	if rev != _property_rev:
+		_property_rev = rev
+		rebuild_nav()
 	_rebuild_roster()
 	var t := SettlementCore.day_start_utc(day, off)
 	for r in roster:

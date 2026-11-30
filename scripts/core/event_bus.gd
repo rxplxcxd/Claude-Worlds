@@ -17,6 +17,8 @@ signal toast_requested(text: String)
 signal wallet_changed(text: String)
 ## The local player now owns a vehicle (Phase 6 purchase): kind = car | bicycle.
 signal vehicle_owned(kind: String)
+## The build mode (Phase 7) was opened or closed from the HUD.
+signal build_mode_requested
 ## The local settlement finished building its scene.
 signal settlement_ready(summary: Dictionary)
 ## Virtual joystick output in screen space, length 0..1.
@@ -26,3 +28,10 @@ signal interact_pressed
 ## Camera commands from the HUD.
 signal camera_zoom_step(direction: int)
 signal camera_recenter_requested
+
+## Multiplayer test (docs/MULTIPLAYER_FOUNDATION.md): a chat line arrived /
+## the player wants to send one / the connection state changed.
+signal chat_line(sender: String, text: String, own: bool)
+signal chat_send_requested(text: String)
+signal multiplayer_status(text: String, online: bool)
+signal multiplayer_setting_changed

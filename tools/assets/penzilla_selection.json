@@ -640,6 +640,818 @@
   "vehicles/lights_truck_back.png": [
    "gcb",
    "Vehicles/AnimationSheets/LightAnimation_Truck_Back.png"
+  ],
+  "catalog/house_t1_grey.png": [
+   "gcb",
+   "Houses/Grey/House_Type1.png"
+  ],
+  "catalog/house_t1_pink.png": [
+   "gcb",
+   "Houses/Pink/House_Type1.png"
+  ],
+  "catalog/house_t1_red.png": [
+   "gcb",
+   "Houses/Red/House_Type1.png"
+  ],
+  "catalog/house_t2_white.png": [
+   "gcb",
+   "Houses/White/House_Type2.png"
+  ],
+  "catalog/house_t2_yellow.png": [
+   "gcb",
+   "Houses/Yellow/House_Type2.png"
+  ],
+  "catalog/house_t2_blue.png": [
+   "gcb",
+   "Houses/Blue/House_Type2.png"
+  ],
+  "catalog/house_t3_brown.png": [
+   "gcb",
+   "Houses/Brown/House_Type3.png"
+  ],
+  "catalog/house_t3_green.png": [
+   "gcb",
+   "Houses/Green/House_Type3.png"
+  ],
+  "catalog/house_t3_grey.png": [
+   "gcb",
+   "Houses/Grey/House_Type3.png"
+  ],
+  "catalog/house_t4_pink.png": [
+   "gcb",
+   "Houses/Pink/House_Type4.png"
+  ],
+  "catalog/house_t4_red.png": [
+   "gcb",
+   "Houses/Red/House_Type4.png"
+  ],
+  "catalog/house_t4_white.png": [
+   "gcb",
+   "Houses/White/House_Type4.png"
+  ],
+  "catalog/house_t5_yellow.png": [
+   "gcb",
+   "Houses/Yellow/House_Type5.png"
+  ],
+  "catalog/house_t5_blue.png": [
+   "gcb",
+   "Houses/Blue/House_Type5.png"
+  ],
+  "catalog/house_t5_brown.png": [
+   "gcb",
+   "Houses/Brown/House_Type5.png"
+  ],
+  "catalog/house_t6_green.png": [
+   "gcb",
+   "Houses/Green/House_Type6.png"
+  ],
+  "catalog/house_t6_grey.png": [
+   "gcb",
+   "Houses/Grey/House_Type6.png"
+  ],
+  "catalog/house_t6_pink.png": [
+   "gcb",
+   "Houses/Pink/House_Type6.png"
+  ],
+  "catalog/house_t7_red.png": [
+   "gcb",
+   "Houses/Red/House_Type7.png"
+  ],
+  "catalog/house_t7_white.png": [
+   "gcb",
+   "Houses/White/House_Type7.png"
+  ],
+  "catalog/house_t7_yellow.png": [
+   "gcb",
+   "Houses/Yellow/House_Type7.png"
+  ],
+  "catalog/house_t8_blue.png": [
+   "gcb",
+   "Houses/Blue/House_Type8.png"
+  ],
+  "catalog/house_t8_brown.png": [
+   "gcb",
+   "Houses/Brown/House_Type8.png"
+  ],
+  "catalog/house_t8_green.png": [
+   "gcb",
+   "Houses/Green/House_Type8.png"
+  ],
+  "catalog/house_t9_grey.png": [
+   "gcb",
+   "Houses/Grey/House_Type9.png"
+  ],
+  "catalog/house_t9_pink.png": [
+   "gcb",
+   "Houses/Pink/House_Type9.png"
+  ],
+  "catalog/house_t9_red.png": [
+   "gcb",
+   "Houses/Red/House_Type9.png"
+  ],
+  "catalog/house_t10_white.png": [
+   "gcb",
+   "Houses/White/House_Type10.png"
+  ],
+  "catalog/house_t10_yellow.png": [
+   "gcb",
+   "Houses/Yellow/House_Type10.png"
+  ],
+  "catalog/house_t10_blue.png": [
+   "gcb",
+   "Houses/Blue/House_Type10.png"
+  ],
+  "catalog/house_t11_brown.png": [
+   "gcb",
+   "Houses/Brown/House_Type11.png"
+  ],
+  "catalog/house_t11_green.png": [
+   "gcb",
+   "Houses/Green/House_Type11.png"
+  ],
+  "catalog/house_t11_grey.png": [
+   "gcb",
+   "Houses/Grey/House_Type11.png"
+  ],
+  "catalog/house_t12_pink.png": [
+   "gcb",
+   "Houses/Pink/House_Type12.png"
+  ],
+  "catalog/house_t12_red.png": [
+   "gcb",
+   "Houses/Red/House_Type12.png"
+  ],
+  "catalog/house_t12_white.png": [
+   "gcb",
+   "Houses/White/House_Type12.png"
+  ],
+  "catalog/house_t13_yellow.png": [
+   "gcb",
+   "Houses/Yellow/House_Type13.png"
+  ],
+  "catalog/house_t13_blue.png": [
+   "gcb",
+   "Houses/Blue/House_Type13.png"
+  ],
+  "catalog/house_t13_brown.png": [
+   "gcb",
+   "Houses/Brown/House_Type13.png"
+  ],
+  "catalog/house_t14_green.png": [
+   "gcb",
+   "Houses/Green/House_Type14.png"
+  ],
+  "catalog/house_t14_grey.png": [
+   "gcb",
+   "Houses/Grey/House_Type14.png"
+  ],
+  "catalog/house_t14_pink.png": [
+   "gcb",
+   "Houses/Pink/House_Type14.png"
+  ],
+  "catalog/house_t15_red.png": [
+   "gcb",
+   "Houses/Red/House_Type15.png"
+  ],
+  "catalog/house_t15_white.png": [
+   "gcb",
+   "Houses/White/House_Type15.png"
+  ],
+  "catalog/house_t15_yellow.png": [
+   "gcb",
+   "Houses/Yellow/House_Type15.png"
+  ],
+  "catalog/house_t16_blue.png": [
+   "gcb",
+   "Houses/Blue/House_Type16.png"
+  ],
+  "catalog/house_t16_brown.png": [
+   "gcb",
+   "Houses/Brown/House_Type16.png"
+  ],
+  "catalog/house_t16_green.png": [
+   "gcb",
+   "Houses/Green/House_Type16.png"
+  ],
+  "catalog/house_t17_grey.png": [
+   "gcb",
+   "Houses/Grey/House_Type17.png"
+  ],
+  "catalog/house_t17_pink.png": [
+   "gcb",
+   "Houses/Pink/House_Type17.png"
+  ],
+  "catalog/house_t17_red.png": [
+   "gcb",
+   "Houses/Red/House_Type17.png"
+  ],
+  "catalog/house_t18_white.png": [
+   "gcb",
+   "Houses/White/House_Type18.png"
+  ],
+  "catalog/house_t18_yellow.png": [
+   "gcb",
+   "Houses/Yellow/House_Type18.png"
+  ],
+  "catalog/house_t18_blue.png": [
+   "gcb",
+   "Houses/Blue/House_Type18.png"
+  ],
+  "catalog/house_t19_brown.png": [
+   "gcb",
+   "Houses/Brown/House_Type19.png"
+  ],
+  "catalog/house_t19_green.png": [
+   "gcb",
+   "Houses/Green/House_Type19.png"
+  ],
+  "catalog/house_t19_grey.png": [
+   "gcb",
+   "Houses/Grey/House_Type19.png"
+  ],
+  "catalog/house_t20_pink.png": [
+   "gcb",
+   "Houses/Pink/House_Type20.png"
+  ],
+  "catalog/house_t20_red.png": [
+   "gcb",
+   "Houses/Red/House_Type20.png"
+  ],
+  "catalog/house_t20_white.png": [
+   "gcb",
+   "Houses/White/House_Type20.png"
+  ],
+  "catalog/apt_s_blue_1.png": [
+   "gcb",
+   "Appartments/Appartment_Blue_1x1_Level1.png"
+  ],
+  "catalog/apt_s_blue_2.png": [
+   "gcb",
+   "Appartments/Appartment_Blue_1x1_Level2.png"
+  ],
+  "catalog/apt_s_blue_3.png": [
+   "gcb",
+   "Appartments/Appartment_Blue_1x1_Level3.png"
+  ],
+  "catalog/apt_s_pink_1.png": [
+   "gcb",
+   "Appartments/Appartment_Pink_1x1_Level1.png"
+  ],
+  "catalog/apt_s_pink_2.png": [
+   "gcb",
+   "Appartments/Appartment_Pink_1x1_Level2.png"
+  ],
+  "catalog/apt_s_pink_3.png": [
+   "gcb",
+   "Appartments/Appartment_Pink_1x1_Level3.png"
+  ],
+  "catalog/apt_s_yellow_1.png": [
+   "gcb",
+   "Appartments/Appartment_Yellow_1x1_Level1.png"
+  ],
+  "catalog/apt_s_yellow_2.png": [
+   "gcb",
+   "Appartments/Appartment_Yellow_1x1_Level2.png"
+  ],
+  "catalog/apt_s_yellow_3.png": [
+   "gcb",
+   "Appartments/Appartment_Yellow_1x1_Level3.png"
+  ],
+  "catalog/apt_m_green_1.png": [
+   "gcb",
+   "Appartments/Appartment_Green_1x2_Level1.png"
+  ],
+  "catalog/apt_m_green_2.png": [
+   "gcb",
+   "Appartments/Appartment_Green_1x2_Level2.png"
+  ],
+  "catalog/apt_m_green_3.png": [
+   "gcb",
+   "Appartments/Appartment_Green_1x2_Level3.png"
+  ],
+  "catalog/apt_m_red_1.png": [
+   "gcb",
+   "Appartments/Appartment_Red_1x2_Level1.png"
+  ],
+  "catalog/apt_m_red_2.png": [
+   "gcb",
+   "Appartments/Appartment_Red_1x2_Level2.png"
+  ],
+  "catalog/apt_m_red_3.png": [
+   "gcb",
+   "Appartments/Appartment_Red_1x2_Level3.png"
+  ],
+  "catalog/apt_l_grey_1.png": [
+   "gcb",
+   "Appartments/Appartment_Grey_2x2_Level1.png"
+  ],
+  "catalog/apt_l_grey_2.png": [
+   "gcb",
+   "Appartments/Appartment_Grey_2x2_Level2.png"
+  ],
+  "catalog/apt_l_grey_3.png": [
+   "gcb",
+   "Appartments/Appartment_Grey_2x2_Level3.png"
+  ],
+  "catalog/apt_l_blue_1.png": [
+   "gcb",
+   "Appartments/Appartment_Blue_2x2_Level1.png"
+  ],
+  "catalog/apt_l_blue_2.png": [
+   "gcb",
+   "Appartments/Appartment_Blue_2x2_Level2.png"
+  ],
+  "catalog/apt_l_blue_3.png": [
+   "gcb",
+   "Appartments/Appartment_Blue_2x2_Level3.png"
+  ],
+  "catalog/shop_butcher_1.png": [
+   "gcb",
+   "Shopping/Shop_Butcher_OneFloor.png"
+  ],
+  "catalog/shop_butcher_2.png": [
+   "gcb",
+   "Shopping/Shop_Butcher_TwoFloors.png"
+  ],
+  "catalog/shop_clothing_1.png": [
+   "gcb",
+   "Shopping/Shop_Clothing_OneFloor.png"
+  ],
+  "catalog/shop_clothing_2.png": [
+   "gcb",
+   "Shopping/Shop_Clothing_TwoFloors.png"
+  ],
+  "catalog/shop_fish_1.png": [
+   "gcb",
+   "Shopping/Shop_Fish_OneFloor.png"
+  ],
+  "catalog/shop_flowers_1.png": [
+   "gcb",
+   "Shopping/Shop_Flowers_OneFloor.png"
+  ],
+  "catalog/shop_flowers_2.png": [
+   "gcb",
+   "Shopping/Shop_Flowers_TwoFloors.png"
+  ],
+  "catalog/shop_kiosk_1.png": [
+   "gcb",
+   "Shopping/Shop_Kiosk_OneFloor.png"
+  ],
+  "catalog/shop_music_1.png": [
+   "gcb",
+   "Shopping/Shop_Music_OneFloor.png"
+  ],
+  "catalog/shop_music_2.png": [
+   "gcb",
+   "Shopping/Shop_Music_TwoFloors.png"
+  ],
+  "catalog/shop_pets_1.png": [
+   "gcb",
+   "Shopping/Shop_Pets_OneFloor.png"
+  ],
+  "catalog/shop_pets_2.png": [
+   "gcb",
+   "Shopping/Shop_Pets_TwoFloors.png"
+  ],
+  "catalog/shop_pharmacy_1.png": [
+   "gcb",
+   "Shopping/Shop_Pharmacy_OneFloor.png"
+  ],
+  "catalog/shop_pharmacy_2.png": [
+   "gcb",
+   "Shopping/Shop_Pharmacy_TwoFloors.png"
+  ],
+  "catalog/shop_tools_1.png": [
+   "gcb",
+   "Shopping/Shop_Tools_OneFloor.png"
+  ],
+  "catalog/shop_veggies_1.png": [
+   "gcb",
+   "Shopping/Shop_Veggies_OneFloor.png"
+  ],
+  "catalog/grocery_store.png": [
+   "gcb",
+   "Shopping/Groceries_Store.png"
+  ],
+  "catalog/laundromat.png": [
+   "gcb",
+   "Shopping/Shop_Laundromat.png"
+  ],
+  "catalog/bank.png": [
+   "gcb",
+   "Shopping/WorkSpace_Bank.png"
+  ],
+  "catalog/work_electrician.png": [
+   "gcb",
+   "Shopping/Workplace_Electrician_OneFloor.png"
+  ],
+  "catalog/work_dentist.png": [
+   "gcb",
+   "Shopping/Workplace_Dentist_OneFloor.png"
+  ],
+  "catalog/cafe.png": [
+   "gcb",
+   "Restaurants/Cafe.png"
+  ],
+  "catalog/cafe_cake.png": [
+   "gcb",
+   "Restaurants/Restaurant_Cake.png"
+  ],
+  "catalog/cafe_breakfast.png": [
+   "gcb",
+   "Restaurants/Restaurant_Breakfast.png"
+  ],
+  "catalog/bar.png": [
+   "gcb",
+   "Restaurants/Bar.png"
+  ],
+  "catalog/rest_pizza.png": [
+   "gcb",
+   "Restaurants/Restaurant_Pizza.png"
+  ],
+  "catalog/rest_burger.png": [
+   "gcb",
+   "Restaurants/Restaurant_Burger.png"
+  ],
+  "catalog/rest_chinese.png": [
+   "gcb",
+   "Restaurants/Restaurant_Chinese.png"
+  ],
+  "catalog/rest_french.png": [
+   "gcb",
+   "Restaurants/Restaurant_French.png"
+  ],
+  "catalog/rest_grill.png": [
+   "gcb",
+   "Restaurants/Restaurant_Grill.png"
+  ],
+  "catalog/rest_indian.png": [
+   "gcb",
+   "Restaurants/Restaurant_Indian.png"
+  ],
+  "catalog/rest_mexican.png": [
+   "gcb",
+   "Restaurants/Restaurant_Mexican.png"
+  ],
+  "catalog/rest_ramen.png": [
+   "gcb",
+   "Restaurants/Restaurant_Ramen.png"
+  ],
+  "catalog/rest_sandwich.png": [
+   "gcb",
+   "Restaurants/Restaurant_Sandwich.png"
+  ],
+  "catalog/rest_sushi.png": [
+   "gcb",
+   "Restaurants/Restaurant_Sushi.png"
+  ],
+  "catalog/rest_veggies.png": [
+   "gcb",
+   "Restaurants/Restaurant_Veggies.png"
+  ],
+  "catalog/rest_chicken.png": [
+   "gcb",
+   "Restaurants/Restaurant_Chicken.png"
+  ],
+  "catalog/hotel_1.png": [
+   "gcb",
+   "Public/Hotel_OneFloor.png"
+  ],
+  "catalog/hotel_2.png": [
+   "gcb",
+   "Public/Hotel_TwoFloors.png"
+  ],
+  "catalog/school.png": [
+   "gcb",
+   "Public/Education_School.png"
+  ],
+  "catalog/library.png": [
+   "gcb",
+   "Public/Public_Library.png"
+  ],
+  "catalog/post_office.png": [
+   "gcb",
+   "Public/PostOffice.png"
+  ],
+  "catalog/police_station.png": [
+   "gcb",
+   "Public/Emergency_PoliceStation.png"
+  ],
+  "catalog/museum.png": [
+   "gcb",
+   "Public/Leasure_Museum.png"
+  ],
+  "catalog/cinema.png": [
+   "gcb",
+   "Public/Leasure_Cinema.png"
+  ],
+  "catalog/theater.png": [
+   "gcb",
+   "Public/Leasure_Theater.png"
+  ],
+  "catalog/hospital.png": [
+   "gcb",
+   "Public/Doctor_Hospital.png"
+  ],
+  "catalog/park_pond.png": [
+   "gcb",
+   "Public/Park_Pond.png"
+  ],
+  "catalog/public_pool.png": [
+   "gcb",
+   "Public/Pool.png"
+  ],
+  "catalog/carpark_s.png": [
+   "gcb",
+   "Public/Carpark_1x1.png"
+  ],
+  "catalog/carpark_m.png": [
+   "gcb",
+   "Public/Carpark_1x2.png"
+  ],
+  "catalog/gas_station.png": [
+   "gcb",
+   "Public/GasStation.png"
+  ],
+  "catalog/stand_coffee.png": [
+   "gcb",
+   "Public/StreetStand_Coffee.png"
+  ],
+  "catalog/stand_flowers.png": [
+   "gcb",
+   "Public/StreetStand_Flowers.png"
+  ],
+  "catalog/stand_icecream.png": [
+   "gcb",
+   "Public/StreetStand_Icecream.png"
+  ],
+  "catalog/stand_newspaper.png": [
+   "gcb",
+   "Public/StreetStand_NewsPaper.png"
+  ],
+  "catalog/garden_pool.png": [
+   "gcb",
+   "Houses/Garden_Pool.png"
+  ],
+  "catalog/garden_driveway.png": [
+   "gcb",
+   "Houses/Garden_Driveway.png"
+  ],
+  "catalog/construction_1x1.png": [
+   "gcb",
+   "Public/Construction_1x1.png"
+  ],
+  "catalog/construction_2x1.png": [
+   "gcb",
+   "Public/Construction_1x2.png"
+  ],
+  "catalog/construction_2x2.png": [
+   "gcb",
+   "Public/Construction_2x2.png"
+  ],
+  "props/decor/hedge_1.png": [
+   "gcb",
+   "Fences/Hedge1.png"
+  ],
+  "props/decor/hedge_2.png": [
+   "gcb",
+   "Fences/Hedge2.png"
+  ],
+  "props/decor/hedge_3.png": [
+   "gcb",
+   "Fences/Hedge3.png"
+  ],
+  "props/decor/hedge_4.png": [
+   "gcb",
+   "Fences/Hedge4.png"
+  ],
+  "props/decor/picket_1.png": [
+   "gcb",
+   "Fences/PicketFence1.png"
+  ],
+  "props/decor/picket_2.png": [
+   "gcb",
+   "Fences/PicketFence2.png"
+  ],
+  "props/decor/picket_3.png": [
+   "gcb",
+   "Fences/PicketFence3.png"
+  ],
+  "props/decor/picket_4.png": [
+   "gcb",
+   "Fences/PicketFence4.png"
+  ],
+  "props/decor/fence_1.png": [
+   "gcb",
+   "Fences/SimpleFence1.png"
+  ],
+  "props/decor/fence_2.png": [
+   "gcb",
+   "Fences/SimpleFence2.png"
+  ],
+  "props/decor/fence_3.png": [
+   "gcb",
+   "Fences/SimpleFence3.png"
+  ],
+  "props/decor/fence_4.png": [
+   "gcb",
+   "Fences/SimpleFence4.png"
+  ],
+  "props/decor/table_set_1.png": [
+   "gcb",
+   "DecorItems/TableSet1.png"
+  ],
+  "props/decor/table_set_2.png": [
+   "gcb",
+   "DecorItems/TableSet2.png"
+  ],
+  "props/decor/table_set_3.png": [
+   "gcb",
+   "DecorItems/TableSet3.png"
+  ],
+  "props/decor/table_set_4.png": [
+   "gcb",
+   "DecorItems/TableSet4.png"
+  ],
+  "props/decor/parasol_1.png": [
+   "gcb",
+   "DecorItems/Parasol.png"
+  ],
+  "props/decor/sculpture_1.png": [
+   "gcb",
+   "DecorItems/Sculpture.png"
+  ],
+  "props/decor/swingset_1.png": [
+   "gcb",
+   "DecorItems/Swingset.png"
+  ],
+  "props/decor/trash_large_1.png": [
+   "gcb",
+   "DecorItems/TrashCanLarge.png"
+  ],
+  "props/decor/planter_1.png": [
+   "gcb",
+   "Plants/Plant1.png"
+  ],
+  "props/decor/planter_2.png": [
+   "gcb",
+   "Plants/Plant2.png"
+  ],
+  "props/decor/planter_3.png": [
+   "gcb",
+   "Plants/Plant4.png"
+  ],
+  "props/decor/planter_4.png": [
+   "gcb",
+   "Plants/Plant6.png"
+  ],
+  "props/decor/planter_5.png": [
+   "gcb",
+   "Plants/Plant7.png"
+  ],
+  "props/decor/planter_6.png": [
+   "gcb",
+   "Plants/Plant8.png"
+  ],
+  "props/decor/planter_7.png": [
+   "gcb",
+   "Plants/Plant10.png"
+  ],
+  "props/decor/planter_8.png": [
+   "gcb",
+   "Plants/Plant12.png"
+  ],
+  "props/decor/bushes_1.png": [
+   "gcb",
+   "Plants/Bushes1.png"
+  ],
+  "props/decor/bushes_2.png": [
+   "gcb",
+   "Plants/Bushes2.png"
+  ],
+  "props/decor/bushes_3.png": [
+   "gcb",
+   "Plants/Bushes3.png"
+  ],
+  "props/decor/bushes_4.png": [
+   "gcb",
+   "Plants/Bushes4.png"
+  ],
+  "props/decor/bushes_5.png": [
+   "gcb",
+   "Plants/Bushes5.png"
+  ],
+  "props/decor/bushes_6.png": [
+   "gcb",
+   "Plants/Bushes6.png"
+  ],
+  "props/decor/bushes_7.png": [
+   "gcb",
+   "Plants/Bushes7.png"
+  ],
+  "props/decor/bushes_8.png": [
+   "gcb",
+   "Plants/Bushes8.png"
+  ],
+  "props/decor/palm_1.png": [
+   "gcb",
+   "Plants/Palm1.png"
+  ],
+  "props/decor/palm_2.png": [
+   "gcb",
+   "Plants/Palm2.png"
+  ],
+  "props/decor/palm_3.png": [
+   "gcb",
+   "Plants/Palm3.png"
+  ],
+  "props/decor/pine_1.png": [
+   "gcb",
+   "Plants/Pine1.png"
+  ],
+  "props/decor/pine_2.png": [
+   "gcb",
+   "Plants/Pine3.png"
+  ],
+  "props/decor/pine_3.png": [
+   "gcb",
+   "Plants/Pine5.png"
+  ],
+  "props/decor/pine_4.png": [
+   "gcb",
+   "Plants/Pine7.png"
+  ],
+  "props/decor/pine_5.png": [
+   "gcb",
+   "Plants/Pine9.png"
+  ],
+  "props/decor/pine_6.png": [
+   "gcb",
+   "Plants/Pine11.png"
+  ],
+  "props/decor/container_1.png": [
+   "gcb",
+   "DecorItems/ShippingContainer1.png"
+  ],
+  "props/decor/container_2.png": [
+   "gcb",
+   "DecorItems/ShippingContainer3.png"
+  ],
+  "props/decor/container_3.png": [
+   "gcb",
+   "DecorItems/ShippingContainer5.png"
+  ],
+  "props/decor/container_4.png": [
+   "gcb",
+   "DecorItems/ShippingContainer7.png"
+  ],
+  "props/decor/boards_1.png": [
+   "gcb",
+   "DecorItems/WoodenBoards.png"
+  ],
+  "props/decor/boards_2.png": [
+   "gcb",
+   "DecorItems/Boxes2.png"
+  ],
+  "props/decor/boards_3.png": [
+   "gcb",
+   "DecorItems/Boxes3.png"
+  ],
+  "props/decor/dirt_pile_1.png": [
+   "gcb",
+   "DecorItems/DirtPile1.png"
+  ],
+  "props/decor/dirt_pile_2.png": [
+   "gcb",
+   "DecorItems/DirtPile2.png"
+  ],
+  "props/decor/dirt_pile_3.png": [
+   "gcb",
+   "DecorItems/DirtPile3.png"
+  ],
+  "props/decor/tree_x1.png": [
+   "gcb",
+   "Plants/Tree17.png"
+  ],
+  "props/decor/tree_x2.png": [
+   "gcb",
+   "Plants/Tree19.png"
+  ],
+  "props/decor/tree_x3.png": [
+   "gcb",
+   "Plants/Tree20.png"
+  ],
+  "props/decor/tree_x4.png": [
+   "gcb",
+   "Plants/Tree22.png"
+  ],
+  "props/decor/tree_x5.png": [
+   "gcb",
+   "Plants/Tree24.png"
+  ],
+  "props/decor/tree_x6.png": [
+   "gcb",
+   "Plants/Tree26.png"
   ]
  },
  "composed": {

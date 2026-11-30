@@ -227,6 +227,21 @@ static func type_for_building(building_type: String, entry: Dictionary = {}) -> 
 			return "utility"
 		"palace":
 			return "palace"
+		# Phase 7: buildings the settlement builds itself
+		"apartment":
+			return "house"
+		"gastro":
+			return "bakery"
+		"school", "library", "post_office":
+			return "office"
+		"police_station":
+			return "emergency"
+		"hospital":
+			return "clinic"
+		"museum", "theater":
+			return "palace"
+		"cinema":
+			return "shop"
 	return ""
 
 

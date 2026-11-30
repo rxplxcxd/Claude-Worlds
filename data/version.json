@@ -1,7 +1,7 @@
 {
   "_comment": "THE version of WORLDS (single source). product = the visible version series (starts at v0.1 on 25.11.2026); technical = engine/save compatibility version (project.godot application/config/version is kept equal by tools/version/sync_version.py and checked by the tests). The commit of a build is written by tools/version/sync_version.py --build (CI) into build/web/version.json and res://data/build_info.json. Strategy and history: docs/VERSIONING.md.",
   "product": "v0.1",
-  "technical": "0.13.0",
+  "technical": "0.14.0",
   "channel": "Entwicklungsstand",
   "history": [
     {
@@ -27,6 +27,12 @@
       "technical": "0.13.0",
       "date": "2026-11-30",
       "summary": "Fahrzeuge und Verkehr: Penzilla-Fahrzeuge, theodd1in-Voxelfahrzeuge (CC BY-SA, eigene Renders), eigenes Fahrrad; Verkehr aus dem Siedlungszustand (Bus, Lieferungen, Post, Müll, Einsatzfahrzeuge, Privatautos); Auto und Fahrrad kaufen und selbst fahren."
+    },
+    {
+      "product": "v0.1",
+      "technical": "0.14.0",
+      "date": "2026-11-30",
+      "summary": "Phase 7 Grundstücke und Bau: Parzellen, Baukatalog mit 142 Penzilla-Gebäuden, Baustellen mit Bauleuten und Material, Straßen, Genehmigungen, Wachstum der Siedlung; Siedlungsidentität und Dekoration; Mehrspieler-Grundlage mit autoritativem Server, Präsenz, Chat und Lasttest."
     }
   ]
 }

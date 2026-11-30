@@ -457,7 +457,7 @@ Hoch- und Herabstufen sind deterministisch (Seeds). Wichtige Individualdaten ble
 | 10 Chronik/Nachrichten | Siedlungsprotokolle (4) | 8/9 (Nachrichten) | Chronik-Format früh |
 | 11 Beleuchtung | Sonnenmodell, Laternen (1) | – | Querschnitt „Darstellung“ |
 | 12 Katastrophen | Gesundheit (3), Living Assets | 6/7 (Dienste), 9 | nach „Umwelt“ |
-| 13 Bau | Generator v2 | **7** | – |
+| 13 Bau | Generator v2; **Phase 7 umgesetzt 0.14.0** (Baukatalog, Baustellen, Urbanisierung, CONSTRUCTION_SYSTEM.md) | **7** | Dach/Ausbau-Stufen, Umbau |
 | 14 Veranstaltungen | Vereinstreffen (5) | **5-Erweiterung**, 6, 9, 10 | – |
 | 15 Persönliche Entwicklung | Ziele (5) | **6** (Qualifikation, Besitz), 7, 9 | – |
 | 16 UI/Informationsarchitektur | HUD, Karten, Globus | jede Phase bringt ihre Ansicht | Rahmen früh |
@@ -503,7 +503,7 @@ Skala 1–5. „Komplexität“, „Leistung“ und „Aufwand“: 5 = hoch, als
 | Veranstaltungen | 4 | 4 | 3 | 2 | WorldEvents, 6 | 3 | 5 | mittel |
 | Adaptive Musik | 4 | 1 | 3 | 2 | Audio, Ereignisse | 3 | 2 | mittel |
 | Wirtschaft Kern (Phase 6) | 3 | 5 | 4 | 2 | – | 5 | 4 | **freigegeben** |
-| Bau (Phase 7) | 4 | 5 | 5 | 3 | 6 | 5 | 5 | gemäß Phasen |
+| Bau (Phase 7) | 4 | 5 | 5 | 3 | 6 | 5 | 5 | **umgesetzt 0.14.0**, Abnahme offen |
 | Katastrophen | 3 | 3 | 4 | 3 | Wetter, Dienste | 4 | 2 | lang |
 | Ökosystem-Populationen | 3 | 2 | 4 | 2 | Jahreszeiten | 4 | 2 | lang |
 | Überregionaler Verkehr | 3 | 4 | 4 | 2 | 8 | 4 | 4 | gemäß Phasen |

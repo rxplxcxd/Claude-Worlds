@@ -381,16 +381,31 @@
    "shifts": [],
    "outdoor_share": 0.5
   },
-  "_comment": "Titles and skills per role. Working times come from operating_models (duty roster), not from roles."
+  "_comment": "Titles and skills per role. Working times come from operating_models (duty roster), not from roles.",
+  "teacher": {
+   "title": "Lehrkraft",
+   "skill": "bildung",
+   "shifts": [],
+   "outdoor_share": 0.2
+  },
+  "curator": {
+   "title": "Kultur",
+   "skill": "kultur",
+   "shifts": [],
+   "outdoor_share": 0.2
+  }
  },
  "places": {
   "eatery_types": [
-   "trade_post",
-   "shop"
+   "gastro",
+   "shop",
+   "stand",
+   "trade_post"
   ],
   "shop_types": [
-   "shop",
    "farm_shop",
+   "shop",
+   "stand",
    "trade_post"
   ],
   "park_props": [
@@ -401,6 +416,10 @@
   "plaza_tile": "plaza",
   "clinic_types": [
    "clinic"
+  ],
+  "park_building_types": [
+   "park",
+   "garden"
   ]
  },
  "walk_costs": {
@@ -813,6 +832,263 @@
     }
    ],
    "player_business": true
+  },
+  "gastro": {
+   "function": "laden",
+   "critical": false,
+   "shifts": [
+    {
+     "name": "Service",
+     "start": 10.0,
+     "end": 16.0,
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "staff": 1
+    },
+    {
+     "name": "Abend",
+     "start": 16.0,
+     "end": 22.0,
+     "days": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "staff": 1
+    }
+   ]
+  },
+  "stand": {
+   "function": "laden",
+   "critical": false,
+   "shifts": [
+    {
+     "name": "Stand",
+     "start": 9.0,
+     "end": 15.0,
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "staff": 1
+    }
+   ]
+  },
+  "school": {
+   "function": "bildung",
+   "critical": false,
+   "shifts": [
+    {
+     "name": "Unterricht",
+     "start": 7.5,
+     "end": 14.5,
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "staff": 2
+    }
+   ]
+  },
+  "library": {
+   "function": "kultur",
+   "critical": false,
+   "shifts": [
+    {
+     "name": "Ausleihe",
+     "start": 10.0,
+     "end": 18.0,
+     "days": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "staff": 1
+    }
+   ]
+  },
+  "museum": {
+   "function": "kultur",
+   "critical": false,
+   "shifts": [
+    {
+     "name": "Ausstellung",
+     "start": 10.0,
+     "end": 17.0,
+     "days": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "staff": 1
+    }
+   ]
+  },
+  "theater": {
+   "function": "kultur",
+   "critical": false,
+   "shifts": [
+    {
+     "name": "Vorstellung",
+     "start": 16.0,
+     "end": 23.0,
+     "days": [
+      0,
+      4,
+      5,
+      6
+     ],
+     "staff": 2
+    }
+   ]
+  },
+  "cinema": {
+   "function": "laden",
+   "critical": false,
+   "shifts": [
+    {
+     "name": "Kino",
+     "start": 14.0,
+     "end": 23.0,
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "staff": 1
+    }
+   ]
+  },
+  "post_office": {
+   "function": "handel",
+   "critical": false,
+   "shifts": [
+    {
+     "name": "Schalter",
+     "start": 8.0,
+     "end": 16.0,
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "staff": 1
+    }
+   ]
+  },
+  "police_station": {
+   "function": "sicherheit",
+   "critical": true,
+   "shifts": [
+    {
+     "name": "Tag",
+     "start": 6.0,
+     "end": 14.0,
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "staff": 1
+    },
+    {
+     "name": "Spät",
+     "start": 14.0,
+     "end": 22.0,
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "staff": 1
+    }
+   ]
+  },
+  "hospital": {
+   "function": "medizin",
+   "critical": true,
+   "shifts": [
+    {
+     "name": "Früh",
+     "start": 6.0,
+     "end": 14.0,
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "staff": 2
+    },
+    {
+     "name": "Spät",
+     "start": 14.0,
+     "end": 22.0,
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "staff": 1
+    },
+    {
+     "name": "Nacht",
+     "start": 22.0,
+     "end": 30.0,
+     "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "staff": 1
+    }
+   ]
   }
  },
  "health": {
@@ -891,7 +1167,8 @@
   "abandoned_decay_per_day": 0.006,
   "fire_per_building_day": 4e-05,
   "farm_capacity_hours_per_day": 40,
-  "farm_overcapacity_factor": 0.25
+  "farm_overcapacity_factor": 0.25,
+  "construction_min_share": 0.4
  },
  "founding_population": {
   "_comment": "Determined by simulation (tools/sim/population_analysis.gd, docs/SETTLEMENT_SYSTEM.md §2a): 30 = smallest founding that keeps every service staffed and the buildings maintained without newcomers, within the water/energy capacity of weak sites. Master prompt §4.2: about 20-50 NPCs.",

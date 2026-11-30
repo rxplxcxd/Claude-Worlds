@@ -103,3 +103,12 @@ Die vollständige Liste aller Dateien der Pakete (7 901 Einträge, mit Maßen, P
 | Penzilla City Builder, Ordner `Vehicles` (Front-/Rückansicht, Rad- und Lichtanimationen) | `assets/penzilla/vehicles` (nur im Build, über `tools/assets/penzilla_selection.json`) | Penzilla Standard Licence | ✅ integriert |
 | theodd1in – Simple Voxel Art Vehicles, More Simple Voxel Art Vehicles (Pack 2), Voxel Vehicles 2 (vom Projektinhaber bereitgestellt; ein Archiv war beim Hochladen abgeschnitten, 155 von 156 Dateien wurden gerettet) | `assets/vehicles/vox` (eigene Renders, 22 Modelle × 2 Ansichten); Originale nicht im Repository | CC BY-SA 4.0 (itch.io-Seiten am 30.11.2026 geprüft) | ✅ integriert, bearbeitet |
 | Fahrrad (eigene Grafik) | `assets/vehicles` | eigene Arbeit | ✅ |
+
+## Baukatalog und Dekoration (0.14.0)
+| Quelle | Ort | Lizenz | Status |
+|---|---|---|---|
+| Penzilla Giant City Builder, Gebäude (Häuser 1–20 in je 3 Farben, Wohnblöcke, Läden, Gastronomie, öffentliche Gebäude, Kultur, Freizeit, Parkplätze, Baustellen) | `assets/penzilla/catalog/*` (**142 Sprites**, nur im Build über `tools/assets/penzilla_selection.json`) | Penzilla Standard Licence | ✅ integriert ([CONSTRUCTION_SYSTEM.md](CONSTRUCTION_SYSTEM.md)) |
+| Penzilla Giant City Builder, Requisiten (Hecken, Lattenzäune, Zäune, Tischgruppen, Sonnenschirme, Skulpturen, Schaukeln, Mülltonnen, Pflanzkübel, Büsche, Palmen, Kiefern, Container, Bretter, Erdhaufen) | `assets/penzilla/props/decor/*` (**61 Sprites**) | Penzilla Standard Licence | ✅ integriert ([SETTLEMENT_IDENTITY.md](SETTLEMENT_IDENTITY.md)) |
+| Gerüst der Rohbau-Stufe | im Spiel gezeichnet (`SiteNode._draw`) | eigene Arbeit | ✅ |
+
+In diesem Abschnitt kamen **keine neuen externen Assets** und keine Käufe hinzu. Alle Penzilla-Dateien bleiben außerhalb des Repositorys.

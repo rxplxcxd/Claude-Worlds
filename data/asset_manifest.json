@@ -219,7 +219,13 @@
         "res://assets/penzilla/props/pine_2.png",
         "res://assets/penzilla/props/pine_3.png",
         "res://assets/penzilla/props/tree_7.png",
-        "res://assets/penzilla/props/tree_8.png"
+        "res://assets/penzilla/props/tree_8.png",
+        "res://assets/penzilla/props/decor/tree_x1.png",
+        "res://assets/penzilla/props/decor/tree_x2.png",
+        "res://assets/penzilla/props/decor/tree_x3.png",
+        "res://assets/penzilla/props/decor/tree_x4.png",
+        "res://assets/penzilla/props/decor/tree_x5.png",
+        "res://assets/penzilla/props/decor/tree_x6.png"
       ]
     },
     "exterior.prop.bush": {
@@ -381,6 +387,151 @@
     "exterior.prop.tent": {
       "source": "penzilla_isometric_rpg_buildings",
       "path": "res://assets/penzilla/props/tent.png"
+    },
+    "exterior.prop.hedge": {
+      "source": "penzilla_giant_city_builder",
+      "paths": [
+        "res://assets/penzilla/props/decor/hedge_1.png",
+        "res://assets/penzilla/props/decor/hedge_2.png",
+        "res://assets/penzilla/props/decor/hedge_3.png",
+        "res://assets/penzilla/props/decor/hedge_4.png"
+      ],
+      "note": "Phase 7 decoration and climate vegetation (docs/SETTLEMENT_IDENTITY.md)"
+    },
+    "exterior.prop.picket": {
+      "source": "penzilla_giant_city_builder",
+      "paths": [
+        "res://assets/penzilla/props/decor/picket_1.png",
+        "res://assets/penzilla/props/decor/picket_2.png",
+        "res://assets/penzilla/props/decor/picket_3.png",
+        "res://assets/penzilla/props/decor/picket_4.png"
+      ],
+      "note": "Phase 7 decoration and climate vegetation (docs/SETTLEMENT_IDENTITY.md)"
+    },
+    "exterior.prop.fence": {
+      "source": "penzilla_giant_city_builder",
+      "paths": [
+        "res://assets/penzilla/props/decor/fence_1.png",
+        "res://assets/penzilla/props/decor/fence_2.png",
+        "res://assets/penzilla/props/decor/fence_3.png",
+        "res://assets/penzilla/props/decor/fence_4.png"
+      ],
+      "note": "Phase 7 decoration and climate vegetation (docs/SETTLEMENT_IDENTITY.md)"
+    },
+    "exterior.prop.table_set": {
+      "source": "penzilla_giant_city_builder",
+      "paths": [
+        "res://assets/penzilla/props/decor/table_set_1.png",
+        "res://assets/penzilla/props/decor/table_set_2.png",
+        "res://assets/penzilla/props/decor/table_set_3.png",
+        "res://assets/penzilla/props/decor/table_set_4.png"
+      ],
+      "note": "Phase 7 decoration and climate vegetation (docs/SETTLEMENT_IDENTITY.md)"
+    },
+    "exterior.prop.parasol": {
+      "source": "penzilla_giant_city_builder",
+      "paths": [
+        "res://assets/penzilla/props/decor/parasol_1.png"
+      ],
+      "note": "Phase 7 decoration and climate vegetation (docs/SETTLEMENT_IDENTITY.md)"
+    },
+    "exterior.prop.sculpture": {
+      "source": "penzilla_giant_city_builder",
+      "paths": [
+        "res://assets/penzilla/props/decor/sculpture_1.png"
+      ],
+      "note": "Phase 7 decoration and climate vegetation (docs/SETTLEMENT_IDENTITY.md)"
+    },
+    "exterior.prop.swingset": {
+      "source": "penzilla_giant_city_builder",
+      "paths": [
+        "res://assets/penzilla/props/decor/swingset_1.png"
+      ],
+      "note": "Phase 7 decoration and climate vegetation (docs/SETTLEMENT_IDENTITY.md)"
+    },
+    "exterior.prop.trash_large": {
+      "source": "penzilla_giant_city_builder",
+      "paths": [
+        "res://assets/penzilla/props/decor/trash_large_1.png"
+      ],
+      "note": "Phase 7 decoration and climate vegetation (docs/SETTLEMENT_IDENTITY.md)"
+    },
+    "exterior.prop.planter": {
+      "source": "penzilla_giant_city_builder",
+      "paths": [
+        "res://assets/penzilla/props/decor/planter_1.png",
+        "res://assets/penzilla/props/decor/planter_2.png",
+        "res://assets/penzilla/props/decor/planter_3.png",
+        "res://assets/penzilla/props/decor/planter_4.png",
+        "res://assets/penzilla/props/decor/planter_5.png",
+        "res://assets/penzilla/props/decor/planter_6.png",
+        "res://assets/penzilla/props/decor/planter_7.png",
+        "res://assets/penzilla/props/decor/planter_8.png"
+      ],
+      "note": "Phase 7 decoration and climate vegetation (docs/SETTLEMENT_IDENTITY.md)"
+    },
+    "exterior.prop.bushes": {
+      "source": "penzilla_giant_city_builder",
+      "paths": [
+        "res://assets/penzilla/props/decor/bushes_1.png",
+        "res://assets/penzilla/props/decor/bushes_2.png",
+        "res://assets/penzilla/props/decor/bushes_3.png",
+        "res://assets/penzilla/props/decor/bushes_4.png",
+        "res://assets/penzilla/props/decor/bushes_5.png",
+        "res://assets/penzilla/props/decor/bushes_6.png",
+        "res://assets/penzilla/props/decor/bushes_7.png",
+        "res://assets/penzilla/props/decor/bushes_8.png"
+      ],
+      "note": "Phase 7 decoration and climate vegetation (docs/SETTLEMENT_IDENTITY.md)"
+    },
+    "exterior.prop.palm": {
+      "source": "penzilla_giant_city_builder",
+      "paths": [
+        "res://assets/penzilla/props/decor/palm_1.png",
+        "res://assets/penzilla/props/decor/palm_2.png",
+        "res://assets/penzilla/props/decor/palm_3.png"
+      ],
+      "note": "Phase 7 decoration and climate vegetation (docs/SETTLEMENT_IDENTITY.md)"
+    },
+    "exterior.prop.pine": {
+      "source": "penzilla_giant_city_builder",
+      "paths": [
+        "res://assets/penzilla/props/decor/pine_1.png",
+        "res://assets/penzilla/props/decor/pine_2.png",
+        "res://assets/penzilla/props/decor/pine_3.png",
+        "res://assets/penzilla/props/decor/pine_4.png",
+        "res://assets/penzilla/props/decor/pine_5.png",
+        "res://assets/penzilla/props/decor/pine_6.png"
+      ],
+      "note": "Phase 7 decoration and climate vegetation (docs/SETTLEMENT_IDENTITY.md)"
+    },
+    "exterior.prop.container": {
+      "source": "penzilla_giant_city_builder",
+      "paths": [
+        "res://assets/penzilla/props/decor/container_1.png",
+        "res://assets/penzilla/props/decor/container_2.png",
+        "res://assets/penzilla/props/decor/container_3.png",
+        "res://assets/penzilla/props/decor/container_4.png"
+      ],
+      "note": "Phase 7 decoration and climate vegetation (docs/SETTLEMENT_IDENTITY.md)"
+    },
+    "exterior.prop.boards": {
+      "source": "penzilla_giant_city_builder",
+      "paths": [
+        "res://assets/penzilla/props/decor/boards_1.png",
+        "res://assets/penzilla/props/decor/boards_2.png",
+        "res://assets/penzilla/props/decor/boards_3.png"
+      ],
+      "note": "Phase 7 decoration and climate vegetation (docs/SETTLEMENT_IDENTITY.md)"
+    },
+    "exterior.prop.dirt_pile": {
+      "source": "penzilla_giant_city_builder",
+      "paths": [
+        "res://assets/penzilla/props/decor/dirt_pile_1.png",
+        "res://assets/penzilla/props/decor/dirt_pile_2.png",
+        "res://assets/penzilla/props/decor/dirt_pile_3.png"
+      ],
+      "note": "Phase 7 decoration and climate vegetation (docs/SETTLEMENT_IDENTITY.md)"
     }
   }
 }

@@ -16,7 +16,7 @@ extends RefCounted
 
 const CORE_VERSION := 1
 const MAX_EVENTS := 300
-const FUNCTIONS := ["verwaltung", "wasser", "energie", "lebensmittel", "medizin", "notfall", "bau", "handwerk", "handel", "laden"]
+const FUNCTIONS := ["verwaltung", "wasser", "energie", "lebensmittel", "medizin", "notfall", "bau", "handwerk", "handel", "laden", "bildung", "kultur", "sicherheit"]
 
 
 # --- small helpers ---------------------------------------------------------------
@@ -82,6 +82,11 @@ static func ensure(record: Dictionary, cfg: Dictionary, day: int) -> void:
 		record["core"] = core
 	if not record.has("lifecycle"):
 		record["lifecycle"] = {"status": "active", "since_day": day}
+	# functions of later phases join the staffing priorities of older saves
+	var prio: Array = core.get("policy", {}).get("priorities", [])
+	for fn in ["bildung", "kultur", "sicherheit"]:
+		if not prio.has(fn):
+			prio.append(fn)
 	for r in record.get("npcs", []):
 		NpcBrain.ensure_profile(r, cfg, 0)
 		if not r.has("alive"):
@@ -384,7 +389,16 @@ static func day_step(record: Dictionary, data: SettlementData, cfg: Dictionary, 
 	var deficit := 0.0
 	for bid in bids:
 		deficit += 1.0 - float(condition[bid])
+	# Phase 7: builders repair first; while there are building sites at least
+	# a share of their hours goes there (the rest repairs)
+	var bau_hours := float(hours_by_fn.get("bau", 0.0))
+	var site_share := 0.0
+	if not record.get("property", {}).get("projects", {}).is_empty():
+		var repair_share := minf(1.0, deficit / maxf(0.0001, repair)) if repair > 0.0 else 0.0
+		site_share = maxf(float(sup.get("construction_min_share", 0.4)), 1.0 - repair_share)
+	repair *= 1.0 - site_share
 	repair = EconomyCore.use_materials(record, minf(repair, deficit))      # repairs need building materials (Phase 6)
+	var site_hours := bau_hours * site_share * tools_f
 	while repair > 0.0001 and not bids.is_empty():
 		var worst: String = bids[0]
 		for bid in bids:
@@ -397,6 +411,9 @@ static func day_step(record: Dictionary, data: SettlementData, cfg: Dictionary, 
 		repair -= add
 	for bid in bids:
 		_sync_wear(record, bid, float(condition[bid]), abandoned, t, cfg, events)
+	# 7b. construction and urbanisation (Phase 7)
+	if data != null:
+		PropertyCore.day_step(record, data, cfg, day, t, site_hours, events)
 
 	# 8. fires and emergency response (Brand- und Notfallschutz)
 	for bid in bids:
@@ -584,7 +601,9 @@ static func housing_capacity(record: Dictionary, data: SettlementData, cfg: Dict
 	var dem: Dictionary = cfg.get("demography", {})
 	for b in data.buildings:
 		var ty: String = b.get("type", "")
-		if ty == "house":
+		if b.has("housing"):
+			out[b["id"]] = int(b["housing"])        # built homes (Phase 7)
+		elif ty == "house":
 			out[b["id"]] = int(dem.get("housing_per_house", 4))
 		elif ty == "player_home":
 			out[b["id"]] = int(dem.get("housing_per_home", 2))
@@ -612,6 +631,11 @@ static func attractiveness(record: Dictionary, cfg: Dictionary) -> float:
 			a -= 0.15   # production below consumption: stocks are shrinking
 	var cov: Dictionary = record.get("core", {}).get("coverage", {})
 	a += 0.15 * float(cov.get("medizin", 0.0)) + 0.1 * float(cov.get("notfall", 0.0)) + 0.1 * float(cov.get("handel", 0.0))
+	# Phase 7: schools, parks, culture make a place attractive
+	var bonus := 0.0
+	for e in record.get("property", {}).get("buildings", []):
+		bonus += float(PropertyCore.kind(str(e.get("kind", ""))).get("attract", 0.0))
+	a += minf(0.3, bonus)
 	# Phase 6: people move where one can make a living
 	var es: Dictionary = record.get("economy", {}).get("stats", {})
 	if not es.is_empty():
@@ -694,4 +718,5 @@ static func new_settler(record: Dictionary, data: SettlementData, cfg: Dictionar
 
 static func role_for_function(fn: String) -> String:
 	return {"verwaltung": "admin", "wasser": "utility", "energie": "utility", "lebensmittel": "farmer", "medizin": "medic",
-		"notfall": "rescue", "bau": "builder", "handwerk": "craftsman", "handel": "merchant", "laden": "merchant"}.get(fn, "worker")
+		"notfall": "rescue", "bau": "builder", "handwerk": "craftsman", "handel": "merchant", "laden": "merchant",
+		"bildung": "teacher", "kultur": "curator", "sicherheit": "security"}.get(fn, "worker")

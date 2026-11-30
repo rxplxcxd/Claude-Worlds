@@ -137,6 +137,9 @@ func set_input_enabled(on: bool) -> void:
 ## tap an object -> walk there and use it, tap ground -> walk there.
 func handle_tap(screen_pos: Vector2) -> void:
 	var world := camera.screen_to_world(screen_pos)
+	if _build_mode and is_instance_valid(_build_mode) and interior == null:
+		_build_mode.tap_world(world)
+		return
 	var it := _interactable_at(world)
 	if it:
 		player.move_to(it.get_approach_point(), it)
@@ -174,6 +177,12 @@ func _build_props() -> void:
 		var p := Prop.new()
 		p.setup(data.props[i], GroundLayer._hash(i, 99))
 		objects.add_child(p)
+		if data.props[i].has("decor_of"):
+			data.props[i]["_spawned"] = true
+			var of := str(data.props[i]["decor_of"])
+			if not _decor_nodes.has(of):
+				_decor_nodes[of] = []
+			(_decor_nodes[of] as Array).append(p)
 	_build_street_furniture()
 	_plant_crops()
 	_scatter_vegetation()
@@ -247,8 +256,12 @@ func _scatter_vegetation() -> void:
 			blocked[cell] = true
 			var p := Prop.new()
 			var g := Vector2(x + rng.randf_range(0.25, 0.75), y + rng.randf_range(0.25, 0.75))
-			p.setup({"kind": spec.get("kind", "tree"), "grid_v": g}, rng.randf())
+			var k := str(spec.get("kind", "tree"))
+			if k == "tree":
+				k = DecorPlanner.climate_tree(record, rng.randf())     # palms in the south, pines in the north
+			p.setup({"kind": k, "grid_v": g}, rng.randf())
 			objects.add_child(p)
+			_scatter_nodes[cell] = p
 			placed += 1
 
 
@@ -272,6 +285,13 @@ func _build_npcs() -> void:
 	EconomyCore.ensure(record, data, SettlementCore.day_index(int(GameClock.get_utc_unix()), sim.offset_min()), sim.config)   # Phase 6
 	_emit_wallet.call_deferred()
 	_setup_traffic()
+	PropertyCore.ensure(record, data)
+	sync_property()
+	if not EventBus.build_mode_requested.is_connected(_toggle_build_mode):
+		EventBus.build_mode_requested.connect(_toggle_build_mode)
+	_setup_multiplayer()
+	if not EventBus.multiplayer_setting_changed.is_connected(_setup_multiplayer):
+		EventBus.multiplayer_setting_changed.connect(_setup_multiplayer)
 	if WorldState.authority:
 		WorldState.authority.attach_hot(sim)   # tier S0/S1 while the scene is open
 	sim.store()
@@ -400,6 +420,8 @@ func _process(delta: float) -> void:
 			_sync_npc_nodes()
 		if sim.last_events.any(func(e): return e.get("kind", "") in ["building_condition", "fire"]):
 			_sync_building_visuals()
+		if int(record.get("property", {}).get("rev", 0)) != _property_seen or sim.last_events.any(func(e): return str(e.get("kind", "")).begins_with("construction_") or e.get("kind", "") in ["community_builds", "building_completed", "road_built"]):
+			sync_property()
 		_update_lod(false)
 		_npc_initiative()
 	_render_npcs(false)
@@ -754,7 +776,7 @@ func _refresh_building_card(it: Interactable) -> void:
 		eco = EconomyCore.summary(record)
 	if eco != "":
 		it.text += "\n\n" + eco
-	it.actions = it.actions + _eco_actions(bid, ty)
+	it.actions = it.actions + _eco_actions(bid, ty) + _property_actions(bid)
 
 
 func _eco_actions(bid: String, ty: String) -> Array:
@@ -845,6 +867,168 @@ func _eco_action(bid: String, action_id: String) -> void:
 	if node:
 		_refresh_building_card(node._interactable)
 		EventBus.interaction_opened.emit(node._interactable.to_info())
+
+
+# --- property and construction (Phase 7, docs/CONSTRUCTION_SYSTEM.md) ------------
+
+var _build_mode: BuildMode
+var _scatter_nodes: Dictionary = {}     # cell -> scattered tree/bush (cleared for new buildings)
+var _decor_nodes: Dictionary = {}       # building id -> its decoration props
+var _site_nodes: Dictionary = {}        # project id -> SiteNode
+var _property_seen := -1
+
+
+## Multiplayer test (docs/MULTIPLAYER_FOUNDATION.md §6): other players and
+## the chat, only while it is switched on in the menu.
+var net_presence: NetPresence
+var _chat_panel: ChatPanel
+
+
+func _setup_multiplayer() -> void:
+	var on := NetPresence.enabled()
+	if net_presence and (not on or net_presence.session.url != NetPresence.server_url()):
+		net_presence.queue_free()
+		net_presence = null
+	if not on:
+		if _chat_panel:
+			_chat_panel.queue_free()
+			_chat_panel = null
+		return
+	if _chat_panel == null:
+		_chat_panel = ChatPanel.new()
+		add_child(_chat_panel)
+	if net_presence == null:
+		net_presence = NetPresence.new()
+		net_presence.scene = self
+		objects.add_child(net_presence)
+
+
+func _toggle_build_mode() -> void:
+	if _build_mode and is_instance_valid(_build_mode):
+		_build_mode.stop()
+		return
+	if interior != null or is_driving():
+		EventBus.toast_requested.emit("Bauen geht draußen und zu Fuß.")
+		return
+	_build_mode = BuildMode.new()
+	_build_mode.scene = self
+	_build_mode.closed.connect(func() -> void: _build_mode = null)
+	add_child(_build_mode)
+
+
+## Brings buildings, building sites, roads and traffic in line with the
+## property of the record (new buildings appear right away).
+func sync_property() -> void:
+	_property_seen = int(record.get("property", {}).get("rev", 0))
+	var ids := {}
+	for entry in data.buildings:
+		var bid := str(entry.get("id", ""))
+		ids[bid] = true
+		if not building_nodes.has(bid):
+			var b := Building.new()
+			b.setup(entry)
+			objects.add_child(b)
+			building_nodes[bid] = b
+			b.apply_visual_state(VisualEventRouter.visual_state_of(record, bid), GraphicsProfile.current())
+	for bid in building_nodes.keys():
+		if not ids.has(bid):
+			(building_nodes[bid] as Node).queue_free()
+			building_nodes.erase(bid)
+			for dn in _decor_nodes.get(bid, []):
+				(dn as Node).queue_free()
+			_decor_nodes.erase(bid)
+	# decoration of new buildings; trees and shrubs give way to buildings and sites
+	var used := {}
+	for entry in data.buildings:
+		for c in data.get_building_cells(entry):
+			used[c] = true
+	for pj in record.get("property", {}).get("projects", {}).values():
+		for c in pj["cells"]:
+			used[Vector2i(int(c[0]), int(c[1]))] = true
+	for p in data.props:
+		var gp: Vector2 = p.get("grid_v", Vector2(-9, -9))
+		var pc := Vector2i(int(floor(gp.x)), int(floor(gp.y)))
+		if p.has("decor_of"):
+			used[pc] = true
+			var of := str(p["decor_of"])
+			if not _decor_nodes.has(of) and building_nodes.has(of):
+				_decor_nodes[of] = []
+			if _decor_nodes.has(of) and not p.has("_spawned"):
+				var pr2 := Prop.new()
+				pr2.setup(p, 0.0)
+				objects.add_child(pr2)
+				(_decor_nodes[of] as Array).append(pr2)
+				p["_spawned"] = true
+	for c in _scatter_nodes.keys():
+		if used.has(c):
+			(_scatter_nodes[c] as Node).queue_free()
+			_scatter_nodes.erase(c)
+	var projects: Dictionary = record.get("property", {}).get("projects", {})
+	for pid in _site_nodes.keys():
+		if not projects.has(pid):
+			(_site_nodes[pid] as Node).queue_free()
+			_site_nodes.erase(pid)
+	for pid in projects:
+		var pj: Dictionary = projects[pid]
+		var node: SiteNode = _site_nodes.get(pid)
+		if node == null:
+			node = SiteNode.new()
+			objects.add_child(node)
+			node.setup_project(pj, LocalProfile.player_id)
+			_site_nodes[pid] = node
+		else:
+			node.project = pj
+			node.refresh(LocalProfile.player_id)
+		node._interactable.actions = _site_actions(pj)
+	ground.queue_redraw()
+	if traffic:
+		traffic.setup(self, data, objects)
+		traffic._day = -1          # re-plan the day on the new road network
+
+
+func _site_actions(pj: Dictionary) -> Array:
+	var out: Array = []
+	var admin := LocalProfile.player_id in WorldAuthority.admins_of(record)
+	if pj["stage"] == "planned" and admin:
+		out.append({"id": "prop:approve:" + str(pj["id"]), "label": "Bauantrag genehmigen"})
+	if float(pj["hours_done"]) <= 0.0 and (str(pj["owner"]) == "player:" + LocalProfile.player_id or admin):
+		out.append({"id": "prop:cancel:" + str(pj["id"]), "label": "Bauvorhaben zurückziehen"})
+	return out
+
+
+func _property_actions(bid: String) -> Array:
+	var out: Array = []
+	var parcel := PropertyCore.parcel_of(record, bid)
+	if parcel.is_empty():
+		return out
+	var mine := str(parcel["owner"]) == "player:" + LocalProfile.player_id
+	var e := PropertyCore.built_entry(record, bid)
+	if mine and (bid == "bld_player_home" or str(e.get("type", "")) in ["house", "apartment"]) and record.get("property", {}).get("player_home", {}).get(LocalProfile.player_id, "bld_player_home") != bid:
+		out.append({"id": "prop:move_in", "label": "Hier einziehen"})
+	if not e.is_empty() and (mine or (parcel["owner"] == "settlement" and LocalProfile.player_id in WorldAuthority.admins_of(record))):
+		out.append({"id": "prop:demolish", "label": "Abreißen"})
+	return out
+
+
+func _property_action(interaction_id: String, action_id: String) -> void:
+	var parts := action_id.split(":")
+	var cmd := {"settlement_id": record.get("settlement_id", ""), "payload": {}}
+	match parts[1]:
+		"approve", "cancel":
+			cmd["kind"] = "approve_construction" if parts[1] == "approve" else "cancel_construction"
+			cmd["payload"]["project"] = parts[2]
+		"move_in", "demolish":
+			cmd["kind"] = parts[1]
+			cmd["payload"]["building"] = interaction_id.trim_suffix(":door")
+		_:
+			return
+	var res: Dictionary = WorldState.client.submit(cmd) if WorldState.client else {"ok": false, "reason": "offline"}
+	EventBus.toast_requested.emit({"approve": "Genehmigt – die Bauleute beginnen.", "cancel": "Bauvorhaben zurückgezogen.", "move_in": "Du wohnst jetzt hier.", "demolish": "Abgerissen."}[parts[1]] if res.get("ok", false) else "Nicht möglich: " + str(res.get("reason", "")))
+	if parts[1] == "demolish" and res.get("ok", false):
+		sim.rebuild_nav()
+	sync_property()
+	_emit_wallet()
+	persist()
 
 
 # --- vehicles and traffic (docs/VEHICLES_AND_TRAFFIC.md) ------------------------
@@ -1004,6 +1188,9 @@ func _on_interaction_action(interaction_id: String, action_id: String) -> void:
 			var res := WorldState.client.submit(cmd)
 			EventBus.toast_requested.emit("Die Verwaltung hat entschieden." if res.get("ok", false) else "Abgelehnt: " + str(res.get("reason", "")))
 			persist()
+		return
+	if action_id.begins_with("prop:"):
+		_property_action(interaction_id, action_id)
 		return
 	if action_id.begins_with("vehicle:enter:"):
 		_enter_vehicle(action_id.get_slice(":", 2))

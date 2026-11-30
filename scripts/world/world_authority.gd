@@ -22,7 +22,7 @@ extends RefCounted
 
 const LOG_MAX := 500
 const APPLIED_MAX := 2000
-const KINDS := ["set_policy", "set_priorities", "close_path", "open_path", "join_settlement", "leave_settlement", "delete_account", "talk", "buy", "work_shift", "found_business", "business_policy", "withdraw", "give_gift"]
+const KINDS := ["set_policy", "set_priorities", "close_path", "open_path", "join_settlement", "leave_settlement", "delete_account", "talk", "buy", "work_shift", "found_business", "business_policy", "withdraw", "give_gift", "plan_construction", "approve_construction", "cancel_construction", "demolish", "move_in"]
 
 var config: Dictionary = {}
 var rules: Dictionary = {"player_migration_enabled": false}   # Phase 8
@@ -147,7 +147,7 @@ func snapshot(settlement_id: String) -> Dictionary:
 ## client must see identically; excludes local-only presentation data).
 static func state_hash(record: Dictionary) -> String:
 	var shared := {}
-	for k in ["settlement_id", "npcs", "core", "social", "lifecycle", "visual_states", "resident_player_ids", "founder_status", "admin_player_ids", "nav_changes", "authority", "economy"]:
+	for k in ["settlement_id", "npcs", "core", "social", "lifecycle", "visual_states", "resident_player_ids", "founder_status", "admin_player_ids", "nav_changes", "authority", "economy", "property"]:
 		if record.has(k):
 			shared[k] = record[k]
 	return JSON.stringify(JSON.parse_string(JSON.stringify(shared)), "", true).sha256_text()
@@ -220,7 +220,7 @@ func _check_permission(record: Dictionary, issuer: String, kind: String) -> Stri
 			return ""
 		"leave_settlement", "delete_account":
 			return "" if issuer in residents or issuer == record.get("founder_player_id", "") else "not a resident"
-		"talk", "buy", "work_shift", "found_business", "business_policy", "withdraw", "give_gift":
+		"talk", "buy", "work_shift", "found_business", "business_policy", "withdraw", "give_gift", "plan_construction", "cancel_construction", "move_in":
 			# conversations and the economy: everybody who lives here (visitors with travel, Phase 8);
 			# settlement-wide economic policy is checked against the administration below
 			return "" if issuer in residents or issuer == record.get("founder_player_id", "") else "only residents can do this here"
@@ -343,6 +343,46 @@ func _apply(record: Dictionary, issuer: String, kind: String, payload: Dictionar
 			if not r5["ok"]:
 				return {"ok": false, "reason": r5["reason"]}
 			return {"ok": true, "result": r5}
+		"plan_construction":
+			# Phase 7: residents build on free land (they pay, the land becomes
+			# theirs); the administration's own plans and community buildings
+			# need no further permit, other plans wait for the administration
+			var data_c := data_for(record)
+			var is_admin: bool = issuer in admins_of(record)
+			var for_community := bool(payload.get("for_community", false))
+			if for_community and not is_admin:
+				return {"ok": false, "reason": "Nur die Verwaltung baut für die Gemeinde."}
+			var g: Array = payload.get("grid", [0, 0])
+			var rp: Dictionary = PropertyCore.plan(record, data_c, "settlement" if for_community else "player:" + issuer, str(payload.get("kind", "")), int(payload.get("variant", 0)),
+				Vector2i(int(g[0]), int(g[1])), SettlementCore.day_index(t, settlement_offset(record)), t, is_admin)
+			if not rp["ok"]:
+				return {"ok": false, "reason": rp["reason"]}
+			core["events"].append({"t": t, "kind": "construction_planned", "player": issuer, "project": rp["project"]["id"], "build_kind": rp["project"]["kind"]})
+			return {"ok": true, "result": {"project": rp["project"]["id"], "stage": rp["project"]["stage"], "price": rp["price"]}}
+		"approve_construction":
+			var ra := PropertyCore.approve(record, str(payload.get("project", "")), issuer, t)
+			if not ra["ok"]:
+				return {"ok": false, "reason": ra["reason"]}
+		"cancel_construction":
+			var pj: Dictionary = record.get("property", {}).get("projects", {}).get(str(payload.get("project", "")), {})
+			if pj.is_empty() or not (str(pj["owner"]) == "player:" + issuer or issuer in admins_of(record)):
+				return {"ok": false, "reason": "Nur der Bauherr oder die Verwaltung."}
+			var rc := PropertyCore.cancel(record, str(payload.get("project", "")), issuer, t)
+			if not rc["ok"]:
+				return {"ok": false, "reason": rc["reason"]}
+		"demolish":
+			var parcel := PropertyCore.parcel_of(record, str(payload.get("building", "")))
+			if parcel.is_empty() or not (str(parcel["owner"]) == "player:" + issuer or (parcel["owner"] == "settlement" and issuer in admins_of(record))):
+				return {"ok": false, "reason": "Nur der Eigentümer."}
+			var rd := PropertyCore.demolish(record, data_for(record), str(payload.get("building", "")), issuer, t)
+			if not rd["ok"]:
+				return {"ok": false, "reason": rd["reason"]}
+			if _hot.has(record.get("settlement_id", "")):
+				(_hot[record["settlement_id"]] as SettlementSim).rebuild_nav()
+		"move_in":
+			var rm := PropertyCore.move_in(record, issuer, str(payload.get("building", "")), t)
+			if not rm["ok"]:
+				return {"ok": false, "reason": rm["reason"]}
 		"give_gift":
 			var npc2 := SettlementCore._npc(record, str(payload.get("npc_id", "")))
 			var item := str(payload.get("item", ""))

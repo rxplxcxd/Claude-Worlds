@@ -17,6 +17,8 @@ signal toast_requested(text: String)
 signal wallet_changed(text: String)
 ## The local player now owns a vehicle (Phase 6 purchase): kind = car | bicycle.
 signal vehicle_owned(kind: String)
+## The build mode (Phase 7) was opened or closed from the HUD.
+signal build_mode_requested
 ## The local settlement finished building its scene.
 signal settlement_ready(summary: Dictionary)
 ## Virtual joystick output in screen space, length 0..1.

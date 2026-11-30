@@ -176,6 +176,10 @@ func _build_top_right() -> void:
 	map.name = "MapButton"
 	map.pressed.connect(func() -> void: map_requested.emit())
 	buttons.add_child(map)
+	var build := _make_button("Bauen", "Bauen: Häuser, Läden, Straßen (Phase 7)")
+	build.name = "BuildButton"
+	build.pressed.connect(func() -> void: EventBus.build_mode_requested.emit())
+	buttons.add_child(build)
 	var center := _make_button("Fokus", "Kamera auf Spielfigur zentrieren")
 	center.pressed.connect(func() -> void: EventBus.camera_recenter_requested.emit())
 	buttons.add_child(center)

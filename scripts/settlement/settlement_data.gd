@@ -96,6 +96,8 @@ func apply_record(record: Dictionary) -> void:
 			var custom: Dictionary = record.get("business_texts", {}).get(entry.get("id", ""), {})
 			entry["function"] = custom.get("function", BusinessTexts.function_of(str(entry["business"]), str(entry.get("function", ""))))
 			entry["text"] = custom.get("text", BusinessTexts.describe(str(entry["business"]), str(entry.get("id", "")), str(entry.get("name", "")))) + "\n\n" + BusinessTexts.dev_note()
+	# Phase 7: what the settlement has built since its founding (roads, buildings)
+	PropertyCore.apply_to_data(record, self)
 	for list in [buildings, props]:
 		for entry in list:
 			for key in ["name", "text", "function"]:

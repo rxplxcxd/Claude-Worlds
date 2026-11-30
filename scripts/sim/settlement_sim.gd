@@ -88,6 +88,19 @@ func offset_min() -> int:
 	return WorldAuthority.settlement_offset(record)   # identical for every viewer
 
 
+var _property_rev := -1
+
+
+## Rebuilds the walk grid and the NPC contexts after the town changed
+## (new buildings, roads – Phase 7). Closed paths stay closed.
+func rebuild_nav() -> void:
+	nav = NavGrid.build(data, config)
+	var nc: Dictionary = record.get("nav_changes", {})
+	if not nc.is_empty():
+		nav.set_closed(nc.get("closed", []), int(nc.get("version", 0)))
+	_rebuild_roster()
+
+
 func _rebuild_roster() -> void:
 	roster = SettlementCore.alive_npcs(record)
 	_index.clear()
@@ -186,6 +199,11 @@ func macro_until(t: int) -> Array:
 func _day_step(day: int, off: int) -> Array:
 	var ev := SettlementCore.day_step(record, data, config, day, off)
 	_plan_cache.clear()
+	# Phase 7: a finished building or road changes the walkable town
+	var rev := int(record.get("property", {}).get("rev", 0))
+	if rev != _property_rev:
+		_property_rev = rev
+		rebuild_nav()
 	_rebuild_roster()
 	var t := SettlementCore.day_start_utc(day, off)
 	for r in roster:

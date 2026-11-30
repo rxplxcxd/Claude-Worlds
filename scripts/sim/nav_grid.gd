@@ -181,6 +181,16 @@ func _build_places(cfg: Dictionary) -> void:
 				var c := Vector2i(int(floor(g.x)) + dx, int(floor(g.y)) + dy)
 				if is_walkable(c) and data.get_tile(c.x, c.y) != "road" and not park_spots.has(c):
 					park_spots.append(c)
+	# parks and gardens built by the settlement (Phase 7) are green spots too
+	for b in data.buildings:
+		if not str(b.get("type", "")) in cfg.get("park_building_types", []):
+			continue
+		for c0 in data.get_building_cells(b):
+			for dy in range(-1, 2):
+				for dx in range(-1, 2):
+					var c2: Vector2i = c0 + Vector2i(dx, dy)
+					if is_walkable(c2) and data.get_tile(c2.x, c2.y) != "road" and not park_spots.has(c2):
+						park_spots.append(c2)
 	if not park_spots.is_empty():
 		places["park"] = {"cell": _centre_of(park_spots), "spots": park_spots, "building_id": "", "kind": "park", "type": "park"}
 

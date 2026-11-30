@@ -58,7 +58,9 @@ func setup(entry: Dictionary) -> void:
 	# Collision follows the real building, not the whole footprint: complex
 	# footprints (parking, aprons, open markets) list their solid parts.
 	var fp_spec := footprint_spec(building_type, entry)
-	if fp_spec.is_empty():
+	if bool(entry.get("walkable", false)):
+		pass                       # parks, gardens, car parks: people walk on them (Phase 7)
+	elif fp_spec.is_empty():
 		var body := CollisionPolygon2D.new()
 		body.polygon = _scaled(_corners, 0.94)
 		add_child(body)
@@ -89,6 +91,17 @@ func setup(entry: Dictionary) -> void:
 	# bottom corner of the footprint diamond.
 	var variant := int(entry.get("variant", absi(hash(building_id))))
 	var info := AssetRegistry.get_sprite("exterior.building." + building_type, variant)
+	# Phase 7: built buildings name their own Penzilla sprite (catalog);
+	# anchor = footprint bottom vertex measured on the canvas
+	if entry.has("sprite"):
+		info = {}
+		var sp := str(entry["sprite"])
+		if ResourceLoader.exists(sp):
+			var tex: Texture2D = load(sp)
+			var src: Array = entry.get("size_src", [tex.get_width() * 2, tex.get_height() * 2])
+			var anc: Array = entry.get("anchor_src", [float(src[0]) * 0.5, float(src[1]) - 149.0])
+			var wps := Iso.WORLD_PER_SRC_PX
+			info = {"texture": tex, "scale": wps / (float(tex.get_width()) / float(src[0])), "offset": -Vector2(float(anc[0]), float(anc[1])) * wps, "world_per_src": wps}
 	if not info.is_empty():
 		_sprite = Sprite2D.new()
 		_sprite.name = "Sprite"

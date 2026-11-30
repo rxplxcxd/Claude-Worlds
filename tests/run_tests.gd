@@ -656,6 +656,7 @@ func _run() -> void:
 	_test_economy()
 	_test_vehicles()
 	_test_dev_tools()
+	_test_property()
 
 	print("")
 	print("Passed: %d  Failed: %d" % [_passed, _failed.size()])
@@ -2333,6 +2334,107 @@ func _test_dev_tools() -> void:
 	check(not DevTools.in_dev_world() and DevTools.warp(3600.0, null) == "Nur in der Testwelt." and DevTools.set_all_buildings(null, "01_neu") == "Nur in der Testwelt.", "outside the test world no tool changes anything (time warp, building states)")
 	check(DevTools.dev_path() != WorldState.DEFAULT_SAVE_PATH, "the test world has its own save, separate from the real world")
 	LocalProfile.settings["dev_unlocked"] = was
+
+
+## Phase 7 – property and construction (docs/CONSTRUCTION_SYSTEM.md).
+func _test_property() -> void:
+	print("[property & construction – phase 7]")
+	var cfg := SettlementSim.load_config()
+	var cat := PropertyCore.catalog()
+	var nv := 0
+	var anchors_ok := true
+	for k in cat["kinds"]:
+		for v in cat["kinds"][k]["variants"]:
+			nv += 1
+			var fp: Array = v["footprint"]
+			var w := float(v["size_src"][0])
+			anchors_ok = anchors_ok and is_equal_approx(float(v["anchor_src"][0]), w * float(fp[0]) / float(fp[0] + fp[1])) and int(w) == {1: 512, 2: 768, 4: 1024}[int(fp[0]) * int(fp[1])]
+	check(cat["kinds"].size() >= 30 and nv >= 120 and anchors_ok, "construction catalog: %d kinds, %d Penzilla variants, footprint and anchor follow the canvas convention" % [cat["kinds"].size(), nv])
+	var data := SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json")
+	var day0 := 20800
+	var r := {"settlement_id": "stl_prop_t", "npcs": NpcRoster.generate("stl_prop_t", data.buildings, cfg.get("founding_population", {}).get("composition", [])), "resident_player_ids": ["plr_a"], "founder_player_id": "plr_a", "admin_player_ids": ["plr_a"], "region_factors": {"food": 1.0, "water": 1.0, "energy": 1.0, "materials": 1.0}}
+	SettlementCore.ensure(r, cfg, day0)
+	SettlementCore.day_step(r, data, cfg, day0, 60)
+	var m0 := EconomyCore.total_money(r)
+	check(PropertyCore.check_place(r, data, "house", 0, Vector2i(12, 5)) != "" and PropertyCore.check_place(r, data, "house", 0, Vector2i(5, 3)) != "" and PropertyCore.check_place(r, data, "house", 0, Vector2i(9, 6)) != "", "no building on roads, water or other buildings")
+	var spot := PropertyCore.best_spot(r, data, "house")
+	check(not spot.is_empty() and PropertyCore.check_place(r, data, "house", int(spot["variant"]), spot["grid"]) == "", "a free plot with access to a road is found (%s)" % str(spot.get("grid", "")))
+	check(PropertyCore.check_place(r, data, "road", 0, Vector2i(2, 2)) != "", "a new road must join the existing network")
+	r["economy"]["accounts"]["world"] = int(r["economy"]["accounts"]["world"]) - 3000000
+	r["economy"]["accounts"]["player:plr_a"] = int(r["economy"]["accounts"]["player:plr_a"]) + 3000000
+	var before := EconomyCore.balance(r, "player:plr_a")
+	var res := PropertyCore.plan(r, data, "player:plr_a", "house", int(spot["variant"]), spot["grid"], day0 + 1, 0, true)
+	var price: Dictionary = res.get("price", {})
+	check(res["ok"] and EconomyCore.balance(r, "player:plr_a") == before - int(price["total"]) and EconomyCore.total_money(r) == m0, "a player plans a house: building, land and materials are paid (%s), money is conserved" % EconomyCore.fmt(int(price.get("total", 0))))
+	var mat := float(r["core"]["stocks"]["materials"])
+	r["core"]["stocks"]["materials"] = 0.0
+	PropertyCore.day_step(r, data, cfg, day0 + 1, 0, 12.0, [])
+	var pj: Dictionary = r["property"]["projects"].values()[0]
+	check(float(pj["hours_done"]) == 0.0 and pj.has("waiting_since"), "without building materials the site waits")
+	r["core"]["stocks"]["materials"] = mat
+	var cap0: int = SettlementCore.housing_capacity(r, data, cfg).values().reduce(func(a, b): return a + b, 0)
+	var stages := {}
+	for d in range(2, 40):
+		SettlementCore.day_step(r, data, cfg, day0 + d, 60)
+		for p in r["property"]["projects"].values():
+			stages[p["stage"]] = true
+		if r["property"]["projects"].is_empty():
+			break
+	var built: Array = r["property"]["buildings"].filter(func(e): return PropertyCore.parcel_of(r, e["id"]).get("owner", "") == "player:plr_a")
+	var cap1: int = SettlementCore.housing_capacity(r, data, cfg).values().reduce(func(a, b): return a + b, 0)
+	check(stages.has("site") and stages.has("shell") and built.size() == 1 and cap1 > cap0, "builders work through site and shell; the finished house belongs to the player and adds homes (%d → %d)" % [cap0, cap1])
+	check(data.buildings.any(func(b): return b["id"] == built[0]["id"]) and InteriorGenerator.type_for_building(str(built[0]["type"]), built[0]) == "house", "the new house is part of the settlement data and has a generated interior")
+	check(PropertyCore.move_in(r, "plr_a", built[0]["id"], 0)["ok"] and r["property"]["player_home"]["plr_a"] == built[0]["id"] and not PropertyCore.move_in(r, "plr_b", built[0]["id"], 0)["ok"], "the owner can move in; nobody else")
+	# persistence: a reloaded settlement has the building again
+	var copy: Dictionary = JSON.parse_string(JSON.stringify(r))
+	var data2 := SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json")
+	data2.apply_record(copy)
+	check(data2.buildings.any(func(b): return b["id"] == built[0]["id"]), "built buildings survive saving and loading")
+	# a shop opens as a business, a road becomes part of the road network
+	var sp2 := PropertyCore.best_spot(r, data, "street_stand")
+	var res2 := PropertyCore.plan(r, data, "settlement", "street_stand", 1, sp2["grid"], day0 + 41, 0, true)
+	var rc := Vector2i(-1, -1)
+	for y in range(1, 25):
+		for x in range(1, 25):
+			if rc.x < 0 and PropertyCore.check_place(r, data, "road", 0, Vector2i(x, y)) == "":
+				rc = Vector2i(x, y)
+	var res3 := PropertyCore.plan(r, data, "settlement", "road", 0, rc, day0 + 41, 0, true)
+	for d in range(41, 90):
+		SettlementCore.day_step(r, data, cfg, day0 + d, 60)
+		if r["property"]["projects"].is_empty():
+			break
+	var shop: Array = r["property"]["buildings"].filter(func(e): return e["kind"] == "street_stand")
+	if not (res2["ok"] and res3["ok"]):
+		print("       ", res2.get("reason", ""), " / ", res3.get("reason", ""), " road cell ", rc)
+	check(res2["ok"] and res3["ok"] and shop.size() == 1 and r["economy"]["businesses"].has(shop[0]["id"]) and data.get_tile(rc.x, rc.y) == "road" and Traffic.road_cells(data).has(rc), "a flower stand opens as a business; a new road joins the traffic network")
+	# permits through the world authority: residents' plans wait for the administration
+	var recs: Array = [{"settlement_id": "stl_prop_auth", "template_path": "res://data/settlement_templates/founding_basic.json", "founder_player_id": "plr_f",
+		"resident_player_ids": ["plr_f", "plr_g"], "admin_player_ids": ["plr_f"], "founded_at_unix": 1795000000, "time_zone": {"name": "Test/CET", "offset_min": 60}}]
+	var auth := WorldAuthority.create(func(): return recs, func(): return 1795000000 + 86400 * 2, cfg)
+	auth.ensure_population(recs[0])
+	var cf := LocalWorldClient.connect_to(auth, "plr_f")
+	var cg := LocalWorldClient.connect_to(auth, "plr_g")
+	cg.submit({"kind": "talk", "settlement_id": "stl_prop_auth", "payload": {"npc_id": recs[0]["npcs"][1]["npc_id"], "topic": "chat"}})
+	var sp3 := PropertyCore.best_spot(recs[0], auth.data_for(recs[0]), "garden")
+	var g1 := cg.submit({"kind": "plan_construction", "settlement_id": "stl_prop_auth", "payload": {"kind": "garden", "variant": 0, "grid": [sp3["grid"].x, sp3["grid"].y]}})
+	var g2 := cg.submit({"kind": "plan_construction", "settlement_id": "stl_prop_auth", "payload": {"kind": "school", "variant": 0, "grid": [2, 2], "for_community": true}})
+	var pid := str(g1.get("result", {}).get("project", ""))
+	var g3 := cg.submit({"kind": "approve_construction", "settlement_id": "stl_prop_auth", "payload": {"project": pid}})
+	var g4 := cf.submit({"kind": "approve_construction", "settlement_id": "stl_prop_auth", "payload": {"project": pid}})
+	check(g1.get("ok", false) and str(g1["result"]["stage"]) == "planned" and not g2.get("ok", true) and not g3.get("ok", true) and g4.get("ok", false), "a resident's plan waits for the permit; only the administration approves or builds for the community")
+	var bal := EconomyCore.balance(recs[0], "player:plr_g")
+	var g5 := cg.submit({"kind": "cancel_construction", "settlement_id": "stl_prop_auth", "payload": {"project": pid}})
+	check(g5.get("ok", false) and EconomyCore.balance(recs[0], "player:plr_g") > bal, "a plan that has not started can be withdrawn – the money comes back")
+	# urbanisation: when homes run out the community builds
+	var u := {"settlement_id": "stl_prop_u", "npcs": NpcRoster.generate("stl_prop_u", data2.buildings, cfg.get("founding_population", {}).get("composition", [])), "resident_player_ids": ["plr_a"], "founder_player_id": "plr_a", "region_factors": {"food": 1.0, "water": 1.0, "energy": 1.0, "materials": 1.0}}
+	SettlementCore.ensure(u, cfg, day0)
+	var grew := false
+	for d in 200:
+		var evs := SettlementCore.day_step(u, data2, cfg, day0 + d, 60)
+		if evs.any(func(e): return e["kind"] == "community_builds"):
+			grew = true
+			break
+	check(grew, "urbanisation: the community starts building by itself when the settlement needs it")
 
 
 static func t0_social(day: int) -> int:

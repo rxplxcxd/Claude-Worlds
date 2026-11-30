@@ -13,6 +13,10 @@ signal interaction_opened(info: Dictionary)
 signal interaction_action(interaction_id: String, action_id: String)
 ## Request a short notification ("toast") in the HUD.
 signal toast_requested(text: String)
+## The local player's money (Phase 6), already formatted.
+signal wallet_changed(text: String)
+## The local player now owns a vehicle (Phase 6 purchase): kind = car | bicycle.
+signal vehicle_owned(kind: String)
 ## The local settlement finished building its scene.
 signal settlement_ready(summary: Dictionary)
 ## Virtual joystick output in screen space, length 0..1.

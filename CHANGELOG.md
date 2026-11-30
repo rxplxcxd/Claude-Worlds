@@ -2,6 +2,38 @@
 
 Format angelehnt an „Keep a Changelog“. Versionen folgen `application/config/version` in `project.godot`.
 
+## [0.12.0] – Phase 6: Wirtschaft (30.11.2026)
+Produktversion bleibt **v0.1**. Freigegeben durch den Projektinhaber am 30.11.2026 ([ECONOMY_SYSTEM.md](docs/ECONOMY_SYSTEM.md)).
+
+### Hinzugefügt
+- **Geld und Buchführung:** Kredit (Kr) in ganzzahligen Cent, doppelte Buchführung. Die Geldmenge bleibt exakt erhalten; alles ist deterministisch und Teil des Siedlungszustands.
+- **Löhne aus den echten Schichten:** Funktion, Fähigkeit, Lohnniveau; Lohnfortzahlung bei Krankheit; Gemeinschaftsabgabe (Vorstufe der Steuern).
+- **Betriebe:** Verkauf an das Gemeindelager, Läden mit Marge, Wachstum in Stufen, Schwierigkeiten, Schließung. Unbezahlte Beschäftigte kündigen.
+- **Preise aus Knappheit:** höchstens ±5 % am Tag; starke Änderungen werden mit Ursache protokolliert.
+- **Ketten:**
+  - Baumaterial (Werkstatt → Reparaturen),
+  - Werkzeug (Schmiede → Produktivität).
+- **Import und Export** über den Handelsposten.
+- **Gemeindekasse:** Grundsicherung; Gemeindekredit, damit öffentliche Löhne und Wasser/Energie nie ausfallen.
+- **Für Spieler:**
+  - kaufen (Gebäck, Blumen, Werkzeugkiste, Fahrrad, Kleinwagen),
+  - Schichten arbeiten,
+  - eigenen Betrieb zu Hause gründen (Backstube, Heimwerkstatt, Kleine Schmiede) mit Stellen, Lohnniveau und Entnahme,
+  - Geschenke machen.
+- **Bedienung:** Betriebskarten, Wirtschaftsübersicht im Gemeindehaus, Guthaben in der Anzeige.
+- **Gespräche:** „Über Preise reden“, „Wie kommst du zurecht?“.
+- **Werkzeug:** `tools/sim/economy_analysis.tscn`.
+
+### Geändert
+- Der Handelsposten importiert nur noch, solange die Vorräte unter 30 Tagen liegen (Importe kosten jetzt Geld).
+- Die Schmiede stellt Werkzeug her statt Lebensmittel.
+- Reparaturen brauchen Baumaterial.
+- Der Wohlstand für Innenräume kommt aus den Ersparnissen.
+- Geldsorgen und Ersparnisse beeinflussen den Zuzug.
+
+### Tests
+- 19 neue Tests für Phase 6.
+
 ## [0.11.1] – Dialogsystem, generierte Innenräume für alle Gebäude, Ratsplätze, Kamera-Fix, Updates (30.11.2026)
 Produktversion bleibt **v0.1**.
 

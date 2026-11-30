@@ -570,7 +570,7 @@ Skala 1–5. „Komplexität“, „Leistung“ und „Aufwand“: 5 = hoch, als
 | 6 | Stadtidentität, Viertel | ⬜ |
 | 7 | Fahrzeuge in der Siedlung, Spieler fährt, Busse mit Fahrplan | in Arbeit (30.11.2026) |
 | 7a | Bahn, Häfen, Flughäfen, Güterverkehr zwischen Siedlungen | ⬜ (Phase 8) |
-| 8 | Wirtschaft Phase 6 | in Arbeit (30.11.2026) |
+| 8 | Wirtschaft Phase 6 | ✅ umgesetzt (0.12.0) |
 | 8a | Krisen mit Ursachenprotokoll, Versorgungsnetze | ⬜ |
 | 9 | Kultur/Feiertage, Medien, Diplomatie, Weltgremien | ⬜ (Phasen 9–11) |
 | 10 | WorldEvents, Chronik, Nachrichten | ⬜ (Siedlungsprotokolle ✅) |

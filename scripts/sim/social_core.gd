@@ -855,6 +855,31 @@ static func is_topic(topic: String) -> bool:
 ## effects change the relationship. Returns {line, edge, first, next, opener}.
 ## Repeated talks on the same day count less (no grinding); a promise not
 ## kept in time leaves a small, fair dent and a conflict to talk about.
+## A gift from the player (Phase 6: bought goods). Warms the relationship;
+## more than one gift every few days adds little. Remembered.
+static func gift(record: Dictionary, r: Dictionary, player_id: String, player_name: String, item_label: String, day: int) -> Dictionary:
+	var st := state(record)
+	var key := edge_key(str(r["npc_id"]), player_id)
+	var e: Dictionary = st["edges"].get(key, {})
+	if e.is_empty():
+		e = {"a": key.get_slice("|", 0), "b": key.get_slice("|", 1), "kind": "acquaintance", "affinity": 0.0, "trust": 0.2,
+			"familiarity": 0.0, "colleague": false, "family": false, "since_day": day, "last_day": day, "meetings": 0}
+		st["edges"][key] = e
+	var s := person(r)
+	var last := int(s.get("gift_day", -99))
+	var damp := 1.0 if day - last >= 4 else 0.25
+	s["gift_day"] = day
+	e["affinity"] = snappedf(clampf(float(e["affinity"]) + 0.08 * damp, -1.0, 1.0), 0.001)
+	e["trust"] = snappedf(clampf(float(e["trust"]) + 0.02 * damp, 0.0, 1.0), 0.001)
+	e["familiarity"] = snappedf(minf(1.0, float(e["familiarity"]) + 0.03), 0.001)
+	e["last_day"] = day
+	if damp >= 1.0:
+		remember(r, day, "gift", player_id, "%s hat %s geschenkt" % [player_name, item_label], 0.55)
+	var first := str(r.get("name", "")).get_slice(" ", 0)
+	var line := ("„Oh, %s? Für mich? Danke!“ – %s freut sich sichtlich." % [item_label, first]) if damp >= 1.0 else ("„Schon wieder? Das ist lieb, aber nicht nötig.“")
+	return {"line": line, "affinity": e["affinity"]}
+
+
 static func talk(record: Dictionary, r: Dictionary, player_id: String, player_name: String, topic: String, day: int, cfg: Dictionary, mood: float, extra: Dictionary = {}) -> Dictionary:
 	var st := state(record)
 	var id := str(r["npc_id"])

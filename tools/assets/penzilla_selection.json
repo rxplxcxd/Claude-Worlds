@@ -1,474 +1,722 @@
 {
-  "_comment": "Which files from the purchased Penzilla packs are used, and where the processed copies go. Only file NAMES are listed here; the assets themselves are not stored in the public repository (see docs/ASSET_INVENTORY.md). Run tools/assets/import_penzilla.py to (re)generate assets/penzilla/. Optional third value per file: its own downscale factor.",
-  "file_scale": 0.5,
-  "packs": {
-    "gcb": "GiantCityBuilder.zip",
-    "up": "Ultimate_Protagonist.zip",
-    "gui": "Basic_GUI_Bundle.zip",
-    "rpg": "Isometric_RPG_Buildings.zip",
-    "interior": "Top-Down_Retro_Interior.zip",
-    "grass": "Stylized_GrassAndDirt.zip"
+ "_comment": "Which files from the purchased Penzilla packs are used, and where the processed copies go. Only file NAMES are listed here; the assets themselves are not stored in the public repository (see docs/ASSET_INVENTORY.md). Run tools/assets/import_penzilla.py to (re)generate assets/penzilla/. Optional third value per file: its own downscale factor.",
+ "file_scale": 0.5,
+ "packs": {
+  "gcb": "GiantCityBuilder.zip",
+  "up": "Ultimate_Protagonist.zip",
+  "gui": "Basic_GUI_Bundle.zip",
+  "rpg": "Isometric_RPG_Buildings.zip",
+  "interior": "Top-Down_Retro_Interior.zip",
+  "grass": "Stylized_GrassAndDirt.zip"
+ },
+ "files": {
+  "tiles/grass.png": [
+   "gcb",
+   "Tiles/Grass.png"
+  ],
+  "tiles/dirt.png": [
+   "gcb",
+   "Tiles/Dirt.png"
+  ],
+  "tiles/low_dirt.png": [
+   "gcb",
+   "Tiles/LowDirt.png"
+  ],
+  "tiles/water.png": [
+   "gcb",
+   "Tiles/Water.png"
+  ],
+  "tiles/concrete.png": [
+   "gcb",
+   "Tiles/Concreet.png"
+  ],
+  "tiles/road_1.png": [
+   "gcb",
+   "Tiles/Road_Tile1.png"
+  ],
+  "tiles/road_2.png": [
+   "gcb",
+   "Tiles/Road_Tile2.png"
+  ],
+  "tiles/road_3.png": [
+   "gcb",
+   "Tiles/Road_Tile3.png"
+  ],
+  "tiles/road_4.png": [
+   "gcb",
+   "Tiles/Road_Tile4.png"
+  ],
+  "tiles/road_5.png": [
+   "gcb",
+   "Tiles/Road_Tile5.png"
+  ],
+  "tiles/road_6.png": [
+   "gcb",
+   "Tiles/Road_Tile6.png"
+  ],
+  "tiles/road_7.png": [
+   "gcb",
+   "Tiles/Road_Tile7.png"
+  ],
+  "tiles/road_8.png": [
+   "gcb",
+   "Tiles/Road_Tile8.png"
+  ],
+  "tiles/road_9.png": [
+   "gcb",
+   "Tiles/Road_Tile9.png"
+  ],
+  "tiles/path_1.png": [
+   "gcb",
+   "Tiles/GrassRoad_Tile1.png"
+  ],
+  "tiles/path_2.png": [
+   "gcb",
+   "Tiles/GrassRoad_Tile2.png"
+  ],
+  "tiles/path_3.png": [
+   "gcb",
+   "Tiles/GrassRoad_Tile3.png"
+  ],
+  "tiles/path_4.png": [
+   "gcb",
+   "Tiles/GrassRoad_Tile4.png"
+  ],
+  "tiles/path_5.png": [
+   "gcb",
+   "Tiles/GrassRoad_Tile5.png"
+  ],
+  "tiles/path_6.png": [
+   "gcb",
+   "Tiles/GrassRoad_Tile6.png"
+  ],
+  "tiles/path_7.png": [
+   "gcb",
+   "Tiles/GrassRoad_Tile7.png"
+  ],
+  "tiles/path_8.png": [
+   "gcb",
+   "Tiles/GrassRoad_Tile8.png"
+  ],
+  "tiles/path_9.png": [
+   "gcb",
+   "Tiles/GrassRoad_Tile9.png"
+  ],
+  "buildings/town_hall.png": [
+   "gcb",
+   "Public/Public_Townhall.png"
+  ],
+  "buildings/trade_post.png": [
+   "gcb",
+   "Shopping/Groceries_Market.png"
+  ],
+  "buildings/water_works.png": [
+   "gcb",
+   "Public/Industrial_WaterPlant.png"
+  ],
+  "buildings/clinic.png": [
+   "gcb",
+   "Public/Doctor_Office.png"
+  ],
+  "buildings/emergency_post.png": [
+   "gcb",
+   "Public/Emergency_FireStation.png"
+  ],
+  "buildings/energy_station.png": [
+   "gcb",
+   "Public/Industrial_PowerPlant.png"
+  ],
+  "buildings/workshop.png": [
+   "gcb",
+   "Shopping/Workplace_Handyman_OneFloor.png"
+  ],
+  "buildings/farm_shop.png": [
+   "gcb",
+   "Shopping/Shop_Veggies_OneFloor.png"
+  ],
+  "buildings/depot.png": [
+   "gcb",
+   "Public/Recycling.png"
+  ],
+  "buildings/player_home.png": [
+   "gcb",
+   "Houses/Green/House_Type11.png"
+  ],
+  "buildings/house_1.png": [
+   "gcb",
+   "Houses/Blue/House_Type1.png"
+  ],
+  "buildings/house_2.png": [
+   "gcb",
+   "Houses/Red/House_Type5.png"
+  ],
+  "buildings/house_3.png": [
+   "gcb",
+   "Houses/Yellow/House_Type3.png"
+  ],
+  "buildings/house_4.png": [
+   "gcb",
+   "Houses/White/House_Type7.png"
+  ],
+  "buildings/house_5.png": [
+   "gcb",
+   "Houses/Brown/House_Type10.png"
+  ],
+  "buildings/house_6.png": [
+   "gcb",
+   "Houses/Grey/House_Type12.png"
+  ],
+  "props/fountain.png": [
+   "gcb",
+   "Public/Park_Fountain.png"
+  ],
+  "props/garden.png": [
+   "gcb",
+   "Houses/Garden_Rustic.png"
+  ],
+  "props/tree_1.png": [
+   "gcb",
+   "Plants/Tree1.png"
+  ],
+  "props/tree_2.png": [
+   "gcb",
+   "Plants/Tree3.png"
+  ],
+  "props/tree_3.png": [
+   "gcb",
+   "Plants/Tree5.png"
+  ],
+  "props/tree_4.png": [
+   "gcb",
+   "Plants/Tree7.png"
+  ],
+  "props/tree_5.png": [
+   "gcb",
+   "Plants/Tree9.png"
+  ],
+  "props/tree_6.png": [
+   "gcb",
+   "Plants/Tree11.png"
+  ],
+  "props/tree_7.png": [
+   "gcb",
+   "Plants/Tree13.png"
+  ],
+  "props/tree_8.png": [
+   "gcb",
+   "Plants/Tree16.png"
+  ],
+  "props/pine_1.png": [
+   "gcb",
+   "Plants/Pine1.png"
+  ],
+  "props/pine_2.png": [
+   "gcb",
+   "Plants/Pine3.png"
+  ],
+  "props/pine_3.png": [
+   "gcb",
+   "Plants/Pine5.png"
+  ],
+  "props/bush_1.png": [
+   "gcb",
+   "Plants/Plant3.png"
+  ],
+  "props/bush_2.png": [
+   "gcb",
+   "Plants/Plant5.png"
+  ],
+  "props/bush_3.png": [
+   "gcb",
+   "Plants/Weeds1.png"
+  ],
+  "props/bush_4.png": [
+   "gcb",
+   "Plants/Weeds3.png"
+  ],
+  "props/crop_1.png": [
+   "gcb",
+   "Plants/Plant9.png"
+  ],
+  "props/crop_2.png": [
+   "gcb",
+   "Plants/Plant11.png"
+  ],
+  "props/lamp_on.png": [
+   "gcb",
+   "DecorItems/StreetLampOn.png"
+  ],
+  "props/lamp_off.png": [
+   "gcb",
+   "DecorItems/StreetLampOff.png"
+  ],
+  "props/bench.png": [
+   "gcb",
+   "DecorItems/Seat.png"
+  ],
+  "props/notice_board.png": [
+   "gcb",
+   "DecorItems/SignMap.png"
+  ],
+  "props/market_stall.png": [
+   "gcb",
+   "DecorItems/AppleCrate.png"
+  ],
+  "props/crates.png": [
+   "gcb",
+   "DecorItems/Boxes1.png"
+  ],
+  "props/cart.png": [
+   "gcb",
+   "DecorItems/Cart2.png"
+  ],
+  "props/wheelbarrow.png": [
+   "gcb",
+   "DecorItems/WheelBarrel.png"
+  ],
+  "props/electrical_box.png": [
+   "gcb",
+   "DecorItems/ElectricalBox1.png"
+  ],
+  "props/electrical_tower.png": [
+   "gcb",
+   "DecorItems/ElectricalTower.png"
+  ],
+  "props/mailbox.png": [
+   "gcb",
+   "DecorItems/Mailbox.png"
+  ],
+  "props/trash_can.png": [
+   "gcb",
+   "DecorItems/TrashCan.png"
+  ],
+  "props/hydrant.png": [
+   "gcb",
+   "DecorItems/FireHydrant.png"
+  ],
+  "props/water_tower.png": [
+   "gcb",
+   "DecorItems/Watertower.png"
+  ],
+  "character/player_idle.png": [
+   "up",
+   "AnimationSheets/PremadeCharacters/Character1/Character1_Idle.png"
+  ],
+  "character/player_walk.png": [
+   "up",
+   "AnimationSheets/PremadeCharacters/Character1/Character1_Walk.png"
+  ],
+  "character/player_run.png": [
+   "up",
+   "AnimationSheets/PremadeCharacters/Character1/Character1_Run.png"
+  ],
+  "character/player_interact.png": [
+   "up",
+   "AnimationSheets/PremadeCharacters/Character1/Character1_Interact.png"
+  ],
+  "gui/panel.png": [
+   "gui",
+   "ButtonsIcons/IconButton_Large_Background_Rounded.png",
+   0.25
+  ],
+  "gui/button.png": [
+   "gui",
+   "ButtonsIcons/IconButton_Large_Rounded.png",
+   0.25
+  ],
+  "gui/button_pressed.png": [
+   "gui",
+   "ButtonsIcons/IconButton_Large_Blue_Rounded.png",
+   0.25
+  ],
+  "gui/button_accent.png": [
+   "gui",
+   "ButtonsIcons/IconButton_Large_Orange_Rounded.png",
+   0.25
+  ],
+  "gui/icon_menu.png": [
+   "gui",
+   "Icons/Icon_Small_WhiteOutline_Menu.png",
+   0.25
+  ],
+  "gui/icon_close.png": [
+   "gui",
+   "Icons/Icon_Small_WhiteOutline_X.png",
+   0.25
+  ],
+  "gui/icon_pause.png": [
+   "gui",
+   "Icons/Icon_Small_WhiteOutline_Pause.png",
+   0.25
+  ],
+  "gui/icon_arrow.png": [
+   "gui",
+   "Icons/Icon_Small_WhiteOutline_Arrow.png",
+   0.25
+  ],
+  "gui/icon_check.png": [
+   "gui",
+   "Icons/Icon_Small_WhiteOutline_Check.png",
+   0.25
+  ],
+  "gui/icon_undo.png": [
+   "gui",
+   "Icons/Icon_Small_WhiteOutline_Return.png",
+   0.25
+  ],
+  "ui/editor_backdrop.jpg": [
+   "grass",
+   "JPEG/Stylized_HandpaintedGrass_01/Stylized_HandpaintedGrass_01_basecolor.jpg",
+   0.125
+  ],
+  "tiles/sidewalk.png": [
+   "gcb",
+   "Tiles/Sidewalk_Tile9.png"
+  ],
+  "props/lamp_arm.png": [
+   "gcb",
+   "DecorItems/WallPole.png"
+  ],
+  "props/bus_stop.png": [
+   "gcb",
+   "Public/BusStop.png"
+  ],
+  "props/street_sign.png": [
+   "gcb",
+   "DecorItems/StreetSign.png"
+  ],
+  "props/traffic_sign.png": [
+   "gcb",
+   "DecorItems/TraficSign2.png"
+  ],
+  "props/trash_small.png": [
+   "gcb",
+   "DecorItems/TrashCanSmall.png"
+  ],
+  "vehicles/car1_red_front.png": [
+   "gcb",
+   "Vehicles/CarType1_Red_Front.png"
+  ],
+  "vehicles/car1_red_back.png": [
+   "gcb",
+   "Vehicles/CarType1_Red_Back.png"
+  ],
+  "vehicles/car1_blue_front.png": [
+   "gcb",
+   "Vehicles/CarType1_Blue_Front.png"
+  ],
+  "vehicles/car1_blue_back.png": [
+   "gcb",
+   "Vehicles/CarType1_Blue_Back.png"
+  ],
+  "vehicles/car1_green_front.png": [
+   "gcb",
+   "Vehicles/CarType1_Green_Front.png"
+  ],
+  "vehicles/car1_green_back.png": [
+   "gcb",
+   "Vehicles/CarType1_Green_Back.png"
+  ],
+  "vehicles/car1_grey_front.png": [
+   "gcb",
+   "Vehicles/CarType1_Grey_Front.png"
+  ],
+  "vehicles/car1_grey_back.png": [
+   "gcb",
+   "Vehicles/CarType1_Grey_Back.png"
+  ],
+  "vehicles/car1_silver_front.png": [
+   "gcb",
+   "Vehicles/CarType1_Silver_Front.png"
+  ],
+  "vehicles/car1_silver_back.png": [
+   "gcb",
+   "Vehicles/CarType1_Silver_Back.png"
+  ],
+  "vehicles/car1_white_front.png": [
+   "gcb",
+   "Vehicles/CarType1_White_Front.png"
+  ],
+  "vehicles/car1_white_back.png": [
+   "gcb",
+   "Vehicles/CarType1_White_Back.png"
+  ],
+  "vehicles/car1_yellow_front.png": [
+   "gcb",
+   "Vehicles/CarType1_Yellow_Front.png"
+  ],
+  "vehicles/car1_yellow_back.png": [
+   "gcb",
+   "Vehicles/CarType1_Yellow_Back.png"
+  ],
+  "vehicles/car1_black_front.png": [
+   "gcb",
+   "Vehicles/CarType1_Black_Front.png"
+  ],
+  "vehicles/car1_black_back.png": [
+   "gcb",
+   "Vehicles/CarType1_Black_Back.png"
+  ],
+  "vehicles/car1_taxi_front.png": [
+   "gcb",
+   "Vehicles/CarType1_Taxi_Front.png"
+  ],
+  "vehicles/car1_taxi_back.png": [
+   "gcb",
+   "Vehicles/CarType1_Taxi_Back.png"
+  ],
+  "vehicles/car1_police_front.png": [
+   "gcb",
+   "Vehicles/CarType1_Police_Front.png"
+  ],
+  "vehicles/car1_police_back.png": [
+   "gcb",
+   "Vehicles/CarType1_Police_Back.png"
+  ],
+  "vehicles/car2_blue_front.png": [
+   "gcb",
+   "Vehicles/CarType2_Blue_Front.png"
+  ],
+  "vehicles/car2_blue_back.png": [
+   "gcb",
+   "Vehicles/CarType2_Blue_Back.png"
+  ],
+  "vehicles/car2_red_front.png": [
+   "gcb",
+   "Vehicles/CarType2_Red_Front.png"
+  ],
+  "vehicles/car2_red_back.png": [
+   "gcb",
+   "Vehicles/CarType2_Red_Back.png"
+  ],
+  "vehicles/car2_white_front.png": [
+   "gcb",
+   "Vehicles/CarType2_White_Front.png"
+  ],
+  "vehicles/car2_white_back.png": [
+   "gcb",
+   "Vehicles/CarType2_White_Back.png"
+  ],
+  "vehicles/car2_grey_front.png": [
+   "gcb",
+   "Vehicles/CarType2_Grey_Front.png"
+  ],
+  "vehicles/car2_grey_back.png": [
+   "gcb",
+   "Vehicles/CarType2_Grey_Back.png"
+  ],
+  "vehicles/car2_ambulance_front.png": [
+   "gcb",
+   "Vehicles/CarType2_Ambulance_Front.png"
+  ],
+  "vehicles/car2_ambulance_back.png": [
+   "gcb",
+   "Vehicles/CarType2_Ambulance_Back.png"
+  ],
+  "vehicles/car2_mail_front.png": [
+   "gcb",
+   "Vehicles/CarType2_Mail_Front.png"
+  ],
+  "vehicles/car2_mail_back.png": [
+   "gcb",
+   "Vehicles/CarType2_Mail_Back.png"
+  ],
+  "vehicles/car2_groceries_front.png": [
+   "gcb",
+   "Vehicles/CarType2_Groceries_Front.png"
+  ],
+  "vehicles/car2_groceries_back.png": [
+   "gcb",
+   "Vehicles/CarType2_Groceries_Back.png"
+  ],
+  "vehicles/car2_tool_front.png": [
+   "gcb",
+   "Vehicles/CarType2_Tool_Front.png"
+  ],
+  "vehicles/car2_tool_back.png": [
+   "gcb",
+   "Vehicles/CarType2_Tool_Back.png"
+  ],
+  "vehicles/bus_yellow_front.png": [
+   "gcb",
+   "Vehicles/Bus_Yellow_Front.png"
+  ],
+  "vehicles/bus_yellow_back.png": [
+   "gcb",
+   "Vehicles/Bus_Yellow_Back.png"
+  ],
+  "vehicles/bus_orange_front.png": [
+   "gcb",
+   "Vehicles/Bus_Orange_Front.png"
+  ],
+  "vehicles/bus_orange_back.png": [
+   "gcb",
+   "Vehicles/Bus_Orange_Back.png"
+  ],
+  "vehicles/truck_fire_front.png": [
+   "gcb",
+   "Vehicles/Truck_Fire_Front.png"
+  ],
+  "vehicles/truck_fire_back.png": [
+   "gcb",
+   "Vehicles/Truck_Fire_Back.png"
+  ],
+  "vehicles/truck_garbage_front.png": [
+   "gcb",
+   "Vehicles/Truck_Garbage_Front.png"
+  ],
+  "vehicles/truck_garbage_back.png": [
+   "gcb",
+   "Vehicles/Truck_Garbage_Back.png"
+  ],
+  "vehicles/truck_groceries_front.png": [
+   "gcb",
+   "Vehicles/Truck_Groceries_Front.png"
+  ],
+  "vehicles/truck_groceries_back.png": [
+   "gcb",
+   "Vehicles/Truck_Groceries_Back.png"
+  ],
+  "vehicles/truck_white_front.png": [
+   "gcb",
+   "Vehicles/Truck_White_Front.png"
+  ],
+  "vehicles/truck_white_back.png": [
+   "gcb",
+   "Vehicles/Truck_White_Back.png"
+  ],
+  "vehicles/wheels_carfront.png": [
+   "gcb",
+   "Vehicles/AnimationSheets/WheelAnimation_CarFront.png"
+  ],
+  "vehicles/wheels_carback.png": [
+   "gcb",
+   "Vehicles/AnimationSheets/WheelAnimation_CarBack.png"
+  ],
+  "vehicles/wheels_busfront.png": [
+   "gcb",
+   "Vehicles/AnimationSheets/WheelAnimation_BusFront.png"
+  ],
+  "vehicles/wheels_busback.png": [
+   "gcb",
+   "Vehicles/AnimationSheets/WheelAnimation_BusBack.png"
+  ],
+  "vehicles/wheels_truckfront.png": [
+   "gcb",
+   "Vehicles/AnimationSheets/WheelAnimation_TruckFront.png"
+  ],
+  "vehicles/wheels_truckback.png": [
+   "gcb",
+   "Vehicles/AnimationSheets/WheelAnimation_TruckBack.png"
+  ],
+  "vehicles/wheels_garbagetruckfront.png": [
+   "gcb",
+   "Vehicles/AnimationSheets/WheelAnimation_GarbageTruckFront.png"
+  ],
+  "vehicles/wheels_garbagetruckback.png": [
+   "gcb",
+   "Vehicles/AnimationSheets/WheelAnimation_GarbageTruckBack.png"
+  ],
+  "vehicles/lights_cartype1_front.png": [
+   "gcb",
+   "Vehicles/AnimationSheets/LightAnimation_CarType1_Front.png"
+  ],
+  "vehicles/lights_cartype1_back.png": [
+   "gcb",
+   "Vehicles/AnimationSheets/LightAnimation_CarType1_Back.png"
+  ],
+  "vehicles/lights_cartype2_front.png": [
+   "gcb",
+   "Vehicles/AnimationSheets/LightAnimation_CarType2_Front.png"
+  ],
+  "vehicles/lights_cartype2_back.png": [
+   "gcb",
+   "Vehicles/AnimationSheets/LightAnimation_CarType2_Back.png"
+  ],
+  "vehicles/lights_truck_front.png": [
+   "gcb",
+   "Vehicles/AnimationSheets/LightAnimation_Truck_Front.png"
+  ],
+  "vehicles/lights_truck_back.png": [
+   "gcb",
+   "Vehicles/AnimationSheets/LightAnimation_Truck_Back.png"
+  ]
+ },
+ "composed": {
+  "buildings/shop_baker.png": {
+   "pack": "rpg",
+   "dir": "2x2Tile_Store",
+   "floor": "Layer4_Floor.png",
+   "tiles": 1,
+   "layers": [
+    "Layer1_BackBeam_Wood.png",
+    "Layer2_InnerWalls.png",
+    "Layer3_MiddleBeams_Wood.png",
+    "Layer4_Floor.png",
+    "Layer5_WindowDisplay.png",
+    "Layer6_WindowItems_Baker.png",
+    "Layer7_ClosedDoor_Wood.png",
+    "Layer8_OuterWall_PaintedCream.png",
+    "Layer10_Window.png",
+    "Layer11_FrontBeam_Wood.png",
+    "layer12_Roof_Wood.png",
+    "Layer13_Fabric_Green.png",
+    "Layer14_SignAndHook.png",
+    "Layer15_StoreType_Baker.png"
+   ]
   },
-  "files": {
-    "tiles/grass.png": [
-      "gcb",
-      "Tiles/Grass.png"
-    ],
-    "tiles/dirt.png": [
-      "gcb",
-      "Tiles/Dirt.png"
-    ],
-    "tiles/low_dirt.png": [
-      "gcb",
-      "Tiles/LowDirt.png"
-    ],
-    "tiles/water.png": [
-      "gcb",
-      "Tiles/Water.png"
-    ],
-    "tiles/concrete.png": [
-      "gcb",
-      "Tiles/Concreet.png"
-    ],
-    "tiles/road_1.png": [
-      "gcb",
-      "Tiles/Road_Tile1.png"
-    ],
-    "tiles/road_2.png": [
-      "gcb",
-      "Tiles/Road_Tile2.png"
-    ],
-    "tiles/road_3.png": [
-      "gcb",
-      "Tiles/Road_Tile3.png"
-    ],
-    "tiles/road_4.png": [
-      "gcb",
-      "Tiles/Road_Tile4.png"
-    ],
-    "tiles/road_5.png": [
-      "gcb",
-      "Tiles/Road_Tile5.png"
-    ],
-    "tiles/road_6.png": [
-      "gcb",
-      "Tiles/Road_Tile6.png"
-    ],
-    "tiles/road_7.png": [
-      "gcb",
-      "Tiles/Road_Tile7.png"
-    ],
-    "tiles/road_8.png": [
-      "gcb",
-      "Tiles/Road_Tile8.png"
-    ],
-    "tiles/road_9.png": [
-      "gcb",
-      "Tiles/Road_Tile9.png"
-    ],
-    "tiles/path_1.png": [
-      "gcb",
-      "Tiles/GrassRoad_Tile1.png"
-    ],
-    "tiles/path_2.png": [
-      "gcb",
-      "Tiles/GrassRoad_Tile2.png"
-    ],
-    "tiles/path_3.png": [
-      "gcb",
-      "Tiles/GrassRoad_Tile3.png"
-    ],
-    "tiles/path_4.png": [
-      "gcb",
-      "Tiles/GrassRoad_Tile4.png"
-    ],
-    "tiles/path_5.png": [
-      "gcb",
-      "Tiles/GrassRoad_Tile5.png"
-    ],
-    "tiles/path_6.png": [
-      "gcb",
-      "Tiles/GrassRoad_Tile6.png"
-    ],
-    "tiles/path_7.png": [
-      "gcb",
-      "Tiles/GrassRoad_Tile7.png"
-    ],
-    "tiles/path_8.png": [
-      "gcb",
-      "Tiles/GrassRoad_Tile8.png"
-    ],
-    "tiles/path_9.png": [
-      "gcb",
-      "Tiles/GrassRoad_Tile9.png"
-    ],
-    "buildings/town_hall.png": [
-      "gcb",
-      "Public/Public_Townhall.png"
-    ],
-    "buildings/trade_post.png": [
-      "gcb",
-      "Shopping/Groceries_Market.png"
-    ],
-    "buildings/water_works.png": [
-      "gcb",
-      "Public/Industrial_WaterPlant.png"
-    ],
-    "buildings/clinic.png": [
-      "gcb",
-      "Public/Doctor_Office.png"
-    ],
-    "buildings/emergency_post.png": [
-      "gcb",
-      "Public/Emergency_FireStation.png"
-    ],
-    "buildings/energy_station.png": [
-      "gcb",
-      "Public/Industrial_PowerPlant.png"
-    ],
-    "buildings/workshop.png": [
-      "gcb",
-      "Shopping/Workplace_Handyman_OneFloor.png"
-    ],
-    "buildings/farm_shop.png": [
-      "gcb",
-      "Shopping/Shop_Veggies_OneFloor.png"
-    ],
-    "buildings/depot.png": [
-      "gcb",
-      "Public/Recycling.png"
-    ],
-    "buildings/player_home.png": [
-      "gcb",
-      "Houses/Green/House_Type11.png"
-    ],
-    "buildings/house_1.png": [
-      "gcb",
-      "Houses/Blue/House_Type1.png"
-    ],
-    "buildings/house_2.png": [
-      "gcb",
-      "Houses/Red/House_Type5.png"
-    ],
-    "buildings/house_3.png": [
-      "gcb",
-      "Houses/Yellow/House_Type3.png"
-    ],
-    "buildings/house_4.png": [
-      "gcb",
-      "Houses/White/House_Type7.png"
-    ],
-    "buildings/house_5.png": [
-      "gcb",
-      "Houses/Brown/House_Type10.png"
-    ],
-    "buildings/house_6.png": [
-      "gcb",
-      "Houses/Grey/House_Type12.png"
-    ],
-    "props/fountain.png": [
-      "gcb",
-      "Public/Park_Fountain.png"
-    ],
-    "props/garden.png": [
-      "gcb",
-      "Houses/Garden_Rustic.png"
-    ],
-    "props/tree_1.png": [
-      "gcb",
-      "Plants/Tree1.png"
-    ],
-    "props/tree_2.png": [
-      "gcb",
-      "Plants/Tree3.png"
-    ],
-    "props/tree_3.png": [
-      "gcb",
-      "Plants/Tree5.png"
-    ],
-    "props/tree_4.png": [
-      "gcb",
-      "Plants/Tree7.png"
-    ],
-    "props/tree_5.png": [
-      "gcb",
-      "Plants/Tree9.png"
-    ],
-    "props/tree_6.png": [
-      "gcb",
-      "Plants/Tree11.png"
-    ],
-    "props/tree_7.png": [
-      "gcb",
-      "Plants/Tree13.png"
-    ],
-    "props/tree_8.png": [
-      "gcb",
-      "Plants/Tree16.png"
-    ],
-    "props/pine_1.png": [
-      "gcb",
-      "Plants/Pine1.png"
-    ],
-    "props/pine_2.png": [
-      "gcb",
-      "Plants/Pine3.png"
-    ],
-    "props/pine_3.png": [
-      "gcb",
-      "Plants/Pine5.png"
-    ],
-    "props/bush_1.png": [
-      "gcb",
-      "Plants/Plant3.png"
-    ],
-    "props/bush_2.png": [
-      "gcb",
-      "Plants/Plant5.png"
-    ],
-    "props/bush_3.png": [
-      "gcb",
-      "Plants/Weeds1.png"
-    ],
-    "props/bush_4.png": [
-      "gcb",
-      "Plants/Weeds3.png"
-    ],
-    "props/crop_1.png": [
-      "gcb",
-      "Plants/Plant9.png"
-    ],
-    "props/crop_2.png": [
-      "gcb",
-      "Plants/Plant11.png"
-    ],
-    "props/lamp_on.png": [
-      "gcb",
-      "DecorItems/StreetLampOn.png"
-    ],
-    "props/lamp_off.png": [
-      "gcb",
-      "DecorItems/StreetLampOff.png"
-    ],
-    "props/bench.png": [
-      "gcb",
-      "DecorItems/Seat.png"
-    ],
-    "props/notice_board.png": [
-      "gcb",
-      "DecorItems/SignMap.png"
-    ],
-    "props/market_stall.png": [
-      "gcb",
-      "DecorItems/AppleCrate.png"
-    ],
-    "props/crates.png": [
-      "gcb",
-      "DecorItems/Boxes1.png"
-    ],
-    "props/cart.png": [
-      "gcb",
-      "DecorItems/Cart2.png"
-    ],
-    "props/wheelbarrow.png": [
-      "gcb",
-      "DecorItems/WheelBarrel.png"
-    ],
-    "props/electrical_box.png": [
-      "gcb",
-      "DecorItems/ElectricalBox1.png"
-    ],
-    "props/electrical_tower.png": [
-      "gcb",
-      "DecorItems/ElectricalTower.png"
-    ],
-    "props/mailbox.png": [
-      "gcb",
-      "DecorItems/Mailbox.png"
-    ],
-    "props/trash_can.png": [
-      "gcb",
-      "DecorItems/TrashCan.png"
-    ],
-    "props/hydrant.png": [
-      "gcb",
-      "DecorItems/FireHydrant.png"
-    ],
-    "props/water_tower.png": [
-      "gcb",
-      "DecorItems/Watertower.png"
-    ],
-    "character/player_idle.png": [
-      "up",
-      "AnimationSheets/PremadeCharacters/Character1/Character1_Idle.png"
-    ],
-    "character/player_walk.png": [
-      "up",
-      "AnimationSheets/PremadeCharacters/Character1/Character1_Walk.png"
-    ],
-    "character/player_run.png": [
-      "up",
-      "AnimationSheets/PremadeCharacters/Character1/Character1_Run.png"
-    ],
-    "character/player_interact.png": [
-      "up",
-      "AnimationSheets/PremadeCharacters/Character1/Character1_Interact.png"
-    ],
-    "gui/panel.png": [
-      "gui",
-      "ButtonsIcons/IconButton_Large_Background_Rounded.png",
-      0.25
-    ],
-    "gui/button.png": [
-      "gui",
-      "ButtonsIcons/IconButton_Large_Rounded.png",
-      0.25
-    ],
-    "gui/button_pressed.png": [
-      "gui",
-      "ButtonsIcons/IconButton_Large_Blue_Rounded.png",
-      0.25
-    ],
-    "gui/button_accent.png": [
-      "gui",
-      "ButtonsIcons/IconButton_Large_Orange_Rounded.png",
-      0.25
-    ],
-    "gui/icon_menu.png": [
-      "gui",
-      "Icons/Icon_Small_WhiteOutline_Menu.png",
-      0.25
-    ],
-    "gui/icon_close.png": [
-      "gui",
-      "Icons/Icon_Small_WhiteOutline_X.png",
-      0.25
-    ],
-    "gui/icon_pause.png": [
-      "gui",
-      "Icons/Icon_Small_WhiteOutline_Pause.png",
-      0.25
-    ],
-    "gui/icon_arrow.png": [
-      "gui",
-      "Icons/Icon_Small_WhiteOutline_Arrow.png",
-      0.25
-    ],
-    "gui/icon_check.png": [
-      "gui",
-      "Icons/Icon_Small_WhiteOutline_Check.png",
-      0.25
-    ],
-    "gui/icon_undo.png": [
-      "gui",
-      "Icons/Icon_Small_WhiteOutline_Return.png",
-      0.25
-    ],
-    "ui/editor_backdrop.jpg": [
-      "grass",
-      "JPEG/Stylized_HandpaintedGrass_01/Stylized_HandpaintedGrass_01_basecolor.jpg",
-      0.125
-    ],
-    "tiles/sidewalk.png": [
-      "gcb",
-      "Tiles/Sidewalk_Tile9.png"
-    ],
-    "props/lamp_arm.png": [
-      "gcb",
-      "DecorItems/WallPole.png"
-    ],
-    "props/bus_stop.png": [
-      "gcb",
-      "Public/BusStop.png"
-    ],
-    "props/street_sign.png": [
-      "gcb",
-      "DecorItems/StreetSign.png"
-    ],
-    "props/traffic_sign.png": [
-      "gcb",
-      "DecorItems/TraficSign2.png"
-    ],
-    "props/trash_small.png": [
-      "gcb",
-      "DecorItems/TrashCanSmall.png"
-    ]
+  "buildings/shop_grocer.png": {
+   "pack": "rpg",
+   "dir": "2x2Tile_Store",
+   "floor": "Layer4_Floor.png",
+   "tiles": 1,
+   "layers": [
+    "Layer1_BackBeam_DarkWood.png",
+    "Layer2_InnerWalls.png",
+    "Layer3_MiddleBeams_DarkWood.png",
+    "Layer4_Floor.png",
+    "Layer5_WindowDisplay.png",
+    "Layer6_WindowItems_Grocer.png",
+    "Layer7_ClosedDoor_Wood.png",
+    "Layer8_OuterWall_PaintedSky.png",
+    "Layer10_Window.png",
+    "Layer11_FrontBeam_DarkWood.png",
+    "layer12_Roof_DarkWood.png",
+    "Layer13_Fabric_Orange.png",
+    "Layer14_SignAndHook.png",
+    "Layer15_StoreType_Grocer.png"
+   ]
   },
-  "composed": {
-    "buildings/shop_baker.png": {
-      "pack": "rpg",
-      "dir": "2x2Tile_Store",
-      "floor": "Layer4_Floor.png",
-      "tiles": 1,
-      "layers": [
-        "Layer1_BackBeam_Wood.png",
-        "Layer2_InnerWalls.png",
-        "Layer3_MiddleBeams_Wood.png",
-        "Layer4_Floor.png",
-        "Layer5_WindowDisplay.png",
-        "Layer6_WindowItems_Baker.png",
-        "Layer7_ClosedDoor_Wood.png",
-        "Layer8_OuterWall_PaintedCream.png",
-        "Layer10_Window.png",
-        "Layer11_FrontBeam_Wood.png",
-        "layer12_Roof_Wood.png",
-        "Layer13_Fabric_Green.png",
-        "Layer14_SignAndHook.png",
-        "Layer15_StoreType_Baker.png"
-      ]
-    },
-    "buildings/shop_grocer.png": {
-      "pack": "rpg",
-      "dir": "2x2Tile_Store",
-      "floor": "Layer4_Floor.png",
-      "tiles": 1,
-      "layers": [
-        "Layer1_BackBeam_DarkWood.png",
-        "Layer2_InnerWalls.png",
-        "Layer3_MiddleBeams_DarkWood.png",
-        "Layer4_Floor.png",
-        "Layer5_WindowDisplay.png",
-        "Layer6_WindowItems_Grocer.png",
-        "Layer7_ClosedDoor_Wood.png",
-        "Layer8_OuterWall_PaintedSky.png",
-        "Layer10_Window.png",
-        "Layer11_FrontBeam_DarkWood.png",
-        "layer12_Roof_DarkWood.png",
-        "Layer13_Fabric_Orange.png",
-        "Layer14_SignAndHook.png",
-        "Layer15_StoreType_Grocer.png"
-      ]
-    },
-    "buildings/shop_smith.png": {
-      "pack": "rpg",
-      "dir": "2x2Tile_Store",
-      "floor": "Layer4_Floor.png",
-      "tiles": 1,
-      "layers": [
-        "Layer1_BackBeam_DarkWood.png",
-        "Layer2_InnerWalls.png",
-        "Layer3_MiddleBeams_DarkWood.png",
-        "Layer4_Floor.png",
-        "Layer5_WindowDisplay.png",
-        "Layer6_WindowItems_Smith.png",
-        "Layer7_ClosedDoor_DarkWood.png",
-        "Layer8_OuterWall_ClayBrick.png",
-        "Layer10_Window.png",
-        "Layer11_FrontBeam_DarkWood.png",
-        "layer12_Roof_DarkWood.png",
-        "Layer13_Fabric_Red.png",
-        "Layer14_SignAndHook.png",
-        "Layer15_StoreType_Smith.png"
-      ]
-    },
-    "props/tent.png": {
-      "pack": "rpg",
-      "dir": "1x1Tile_Tent",
-      "layers": [
-        "Tent_Cream.png"
-      ],
-      "width_src": 420,
-      "squash_y": 0.945
-    }
+  "buildings/shop_smith.png": {
+   "pack": "rpg",
+   "dir": "2x2Tile_Store",
+   "floor": "Layer4_Floor.png",
+   "tiles": 1,
+   "layers": [
+    "Layer1_BackBeam_DarkWood.png",
+    "Layer2_InnerWalls.png",
+    "Layer3_MiddleBeams_DarkWood.png",
+    "Layer4_Floor.png",
+    "Layer5_WindowDisplay.png",
+    "Layer6_WindowItems_Smith.png",
+    "Layer7_ClosedDoor_DarkWood.png",
+    "Layer8_OuterWall_ClayBrick.png",
+    "Layer10_Window.png",
+    "Layer11_FrontBeam_DarkWood.png",
+    "layer12_Roof_DarkWood.png",
+    "Layer13_Fabric_Red.png",
+    "Layer14_SignAndHook.png",
+    "Layer15_StoreType_Smith.png"
+   ]
+  },
+  "props/tent.png": {
+   "pack": "rpg",
+   "dir": "1x1Tile_Tent",
+   "layers": [
+    "Tent_Cream.png"
+   ],
+   "width_src": 420,
+   "squash_y": 0.945
   }
+ }
 }

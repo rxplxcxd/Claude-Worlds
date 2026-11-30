@@ -1,0 +1,276 @@
+{
+ "_comment": "Phase 6 – Economy (docs/ECONOMY_SYSTEM.md). Money in cents (integers, exact double-entry bookkeeping). Quantities in the units of the settlement supply (rations / person-days / units). Every number here is a rule, not a placeholder; tuned with tools/sim/economy_analysis.tscn.",
+ "version": 1,
+ "currency": {
+  "name": "Kredit",
+  "symbol": "Kr",
+  "cents": 100
+ },
+ "goods": {
+  "food": {
+   "label": "Lebensmittel",
+   "unit": "Ration",
+   "base": 2400,
+   "target_days": 28,
+   "wholesale": 0.72
+  },
+  "water": {
+   "label": "Wasser",
+   "unit": "Tagesmenge",
+   "base": 450,
+   "tariff": true
+  },
+  "energy": {
+   "label": "Energie",
+   "unit": "Tagesmenge",
+   "base": 650,
+   "tariff": true
+  },
+  "materials": {
+   "label": "Baumaterial",
+   "unit": "Einheit",
+   "base": 4000,
+   "target_days": 30,
+   "wholesale": 0.75,
+   "raw_cost": 1100,
+   "per_hour": 1.2
+  },
+  "tools": {
+   "label": "Werkzeug",
+   "unit": "Stück",
+   "base": 9000,
+   "target_days": 40,
+   "wholesale": 0.75,
+   "raw_cost": 3500,
+   "per_hour": 0.12
+  }
+ },
+ "price": {
+  "elasticity": 0.55,
+  "max_change_per_day": 0.05,
+  "min_factor": 0.55,
+  "max_factor": 2.6,
+  "history_days": 28,
+  "report_change": 0.1
+ },
+ "wages": {
+  "base_per_hour": 1150,
+  "by_function": {
+   "verwaltung": 1.1,
+   "medizin": 1.25,
+   "notfall": 1.15,
+   "wasser": 1.05,
+   "energie": 1.05,
+   "bau": 1.0,
+   "handwerk": 1.05,
+   "handel": 0.95,
+   "laden": 0.9,
+   "lebensmittel": 0.95
+  },
+  "skill_bonus": 0.45,
+  "policy": {
+   "low": 0.85,
+   "normal": 1.0,
+   "high": 1.2
+  },
+  "sick_pay_share": 0.7,
+  "sick_pay_days": 10,
+  "sick_pay_hours": 7,
+  "quit_after_unpaid_days": 3
+ },
+ "levy": {
+  "_comment": "Gemeinschaftsabgabe der Gründungsgemeinschaft (Statut) – Vorstufe der Steuern aus Phase 9. Anteil jeder Lohnzahlung an die Gemeindekasse.",
+  "default": 0.25,
+  "min": 0.0,
+  "max": 0.4
+ },
+ "households": {
+  "start_cash_per_adult": 300000,
+  "buffer_days": 14,
+  "spend_propensity": 0.1,
+  "support_floor": 0,
+  "worry_days": 3
+ },
+ "retail": {
+  "_comment": "Share of the food price that goes to the open shops by staffed hours (weight capped per shop); the rest stays with the community store. The trade post earns a share of what it imports/exports.",
+  "margin": 0.18,
+  "retail_weight_cap_hours": 10,
+  "import_fee": 0.2,
+  "export_fee": 0.15
+ },
+ "trade": {
+  "import_markup": 0.18,
+  "export_factor": 0.85,
+  "export_above_days": 40,
+  "export_per_trade_hour": 2.5,
+  "region_price_weight": 0.5
+ },
+ "tools": {
+  "wear_per_work_hour": 0.004,
+  "productivity_without": 0.85,
+  "users": [
+   "lebensmittel",
+   "bau",
+   "handwerk"
+  ]
+ },
+ "materials": {
+  "per_repair": 0.05,
+  "repair_without": 0.35
+ },
+ "businesses": {
+  "_comment": "kind: public (wages from the community fund), utility (tariffs), commercial (sells into the market). Key = operating model type or the building's 'business' field.",
+  "town_hall": {
+   "kind": "public",
+   "label": "Gemeindeverwaltung"
+  },
+  "clinic": {
+   "kind": "public",
+   "label": "Praxis"
+  },
+  "emergency_post": {
+   "kind": "public",
+   "label": "Notfallstation"
+  },
+  "depot": {
+   "kind": "public",
+   "label": "Gemeindelager & Bauhof"
+  },
+  "water_works": {
+   "kind": "utility",
+   "label": "Wasserwerk",
+   "good": "water"
+  },
+  "energy_station": {
+   "kind": "utility",
+   "label": "Energiestation",
+   "good": "energy"
+  },
+  "farm_shop": {
+   "kind": "commercial",
+   "label": "Gemüsehof",
+   "produces": "food",
+   "retail": true
+  },
+  "bakery": {
+   "kind": "commercial",
+   "label": "Bäckerei",
+   "produces": "food",
+   "retail": true
+  },
+  "grocer": {
+   "kind": "commercial",
+   "label": "Gemischtwaren",
+   "produces": "food",
+   "retail": true
+  },
+  "smith": {
+   "kind": "commercial",
+   "label": "Schmiede",
+   "produces": "tools",
+   "retail": true
+  },
+  "workshop": {
+   "kind": "commercial",
+   "label": "Werkstatt",
+   "produces": "materials"
+  },
+  "trade_post": {
+   "kind": "commercial",
+   "label": "Handelsposten",
+   "trades": true
+  }
+ },
+ "founding": {
+  "treasury": 6000000,
+  "business_cash": 400000,
+  "materials_days": 20,
+  "tools_days": 40
+ },
+ "player": {
+  "start_cash": 250000,
+  "shift_hours": 4,
+  "max_hours_per_day": 8,
+  "found_cost": 150000,
+  "found_kinds": {
+   "werkstatt": {
+    "label": "Heimwerkstatt",
+    "produces": "materials"
+   },
+   "backstube": {
+    "label": "Backstube",
+    "produces": "food"
+   },
+   "schmiede": {
+    "label": "Kleine Schmiede",
+    "produces": "tools"
+   }
+  },
+  "own_hours_per_shift": 4,
+  "food_hour_factor": 3.0,
+  "max_positions": 2
+ },
+ "development": {
+  "expand_cash_days": 45,
+  "expand_cost": 300000,
+  "expand_materials": 6,
+  "max_level": 3,
+  "level_bonus": 0.1,
+  "trouble_days": 14,
+  "close_days": 28
+ },
+ "items": {
+  "_comment": "Things a player can buy (kept in the player's inventory).",
+  "pastry": {
+   "label": "Gebäck",
+   "price": 1500,
+   "seller": [
+    "bakery"
+   ],
+   "gift": true
+  },
+  "flowers": {
+   "label": "Blumenstrauß",
+   "price": 2500,
+   "seller": [
+    "farm_shop",
+    "grocer"
+   ],
+   "gift": true
+  },
+  "toolbox": {
+   "label": "Werkzeugkiste",
+   "price": 20000,
+   "seller": [
+    "smith"
+   ],
+   "consumes": {
+    "tools": 1
+   }
+  },
+  "bicycle": {
+   "label": "Fahrrad",
+   "price": 60000,
+   "seller": [
+    "trade_post",
+    "smith"
+   ],
+   "vehicle": "bicycle",
+   "consumes": {
+    "tools": 2
+   }
+  },
+  "car": {
+   "label": "Kleinwagen",
+   "price": 900000,
+   "seller": [
+    "trade_post"
+   ],
+   "vehicle": "car"
+  }
+ },
+ "community": {
+  "_comment": "The community never leaves public wages and critical supply (water, energy) unpaid: it borrows from outside if its fund is empty, and repays everything above a reserve of a few days of public wages.",
+  "reserve_days": 2
+ }
+}

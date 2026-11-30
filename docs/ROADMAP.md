@@ -11,7 +11,7 @@ Ergänzende Langfristplanung: [Immersion & Living World Masterplan](IMMERSION_AN
 | 3 | Living World | **Freigegeben 24.11.2026 – implementiert (0.5.0)**: Identitäten, Bedürfnisse, Tagesabläufe, Berufe, Navigation, Utility AI, Interaktionen, Simulations-LOD, Persistenz ([LIVING_WORLD.md](LIVING_WORLD.md)); Abnahme + iPhone-Test ausstehend |
 | 4 | Settlement Foundation | umgesetzt (0.6.0), Abnahme offen |
 | 5 | Social Life | umgesetzt (0.11.0), Abnahme offen |
-| 6 | Economy | **freigegeben 30.11.2026** – in Arbeit ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md)) |
+| 6 | Economy | **freigegeben 30.11.2026 – umgesetzt (0.12.0)**, Abnahme offen ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md)) |
 | 7 | Property & Construction | geplant |
 | 8 | Inter-Settlement Systems | geplant |
 | 9 | Government & Politics | geplant |
@@ -120,7 +120,7 @@ Weltratssitz auf **Kalistia**: Standort, Weltdefinition, Globus, eigenes Außen-
 | Phase | Anforderung | Vorbereitung heute |
 |---|---|---|
 | 5 Social Life | **umgesetzt in 0.11.0** (SOCIAL_SYSTEM.md); offen: Spielerkinder, Spieler↔Spieler (Phase 12), Feste/Schule | – |
-| 6 Economy | Löhne, Lohnausfall bei Krankheit/Fehlen, Kündigungsfristen, Ersparnisse, Preise, Einkaufen, Spieler-Arbeitsstellen, eigene Läden und Ladenbeschreibungen | Beschäftigungsstatus, Abmahnungen, Stellen, Versorgung, `business_texts`, Interieur-`upgrade` |
+| 6 Economy | **umgesetzt in 0.12.0** (ECONOMY_SYSTEM.md); offen: eigene Ladenbeschreibungen von Spielern, Kündigungsfristen | – |
 | 7 Construction | Bauen/Abreißen, Möbel kaufen und tauschen, Bett statt Matratze, Innenausbau, begehbares Umland, Territoriumserweiterung | Navigation mit Sperren/Versionen, Grundriss-Daten, Innenraum-Layouts als Daten, LocalTerrain |
 | 8 Inter-Settlement | NPC-/Spieler-Wanderung, Wiederbesiedlung verlassener Siedlungen, Busverkehr | Befehl `join_settlement` (gesperrt), Lebenszyklus |
 | 11 Conflict | Kriminalität, Verletzungen durch Konflikte | Clips flinch/hurt, Animation „Die“ importiert |

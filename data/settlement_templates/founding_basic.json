@@ -208,7 +208,7 @@
       "roof_color": "#8d3b2f",
       "accent": "#e0b04a",
       "function": "Handel & Tausch",
-      "text": "Von hier aus wird {settlement} künftig mit anderen Siedlungen handeln – sobald weitere Menschen auf Aurel eigene Siedlungen gründen.\n\n[i]Wirtschaft und Handel folgen ab Phase 6 bzw. Phase 8.[/i]"
+      "text": "Von hier aus wird {settlement} künftig mit anderen Siedlungen handeln – sobald weitere Menschen auf Aurel eigene Siedlungen gründen.\n\n[i]Der Handelsposten kauft zu, wenn die Vorräte knapp werden, und verkauft Überschüsse nach außen. Handel zwischen Siedlungen folgt mit Phase 8.[/i]"
     },
     {
       "id": "bld_clinic",
@@ -308,7 +308,7 @@
       "roof_color": "#5a4a3e",
       "accent": "#d07a2d",
       "function": "Bau & Instandhaltung",
-      "text": "Hier werden Werkzeuge repariert und Bauprojekte vorbereitet.\n\n[i]Bau und Instandhaltung folgen ab Phase 7.[/i]"
+      "text": "Hier werden Werkzeuge repariert und Bauprojekte vorbereitet.\n\n[i]Die Werkstatt stellt Baumaterial her; ohne Material gibt es nur Notreparaturen. Neubauten folgen mit Phase 7.[/i]"
     },
     {
       "id": "bld_depot",
@@ -328,7 +328,7 @@
       "roof_color": "#5d6a70",
       "accent": "#c78a3b",
       "function": "Lager, Logistik & Wiederverwertung",
-      "text": "Gemeinsames Lager der Siedlung. Was nicht mehr gebraucht wird, wird hier sortiert und wiederverwertet.\n\n[i]Lagerbestände folgen ab Phase 6.[/i]"
+      "text": "Gemeinsames Lager der Siedlung. Was nicht mehr gebraucht wird, wird hier sortiert und wiederverwertet.\n\n[i]Das Gemeindelager kauft die Erzeugnisse der Betriebe und versorgt die Haushalte.[/i]"
     },
     {
       "id": "bld_farm_shop",
@@ -348,7 +348,7 @@
       "roof_color": "#9fd0c0",
       "accent": "#5b8c5a",
       "function": "Lebensmittelproduktion",
-      "text": "Hier wird geerntet, was auf den Feldern nebenan wächst, und an die Bewohner von {settlement} verteilt.\n\n[i]Produktion folgt ab Phase 4/6.[/i]",
+      "text": "Hier wird geerntet, was auf den Feldern nebenan wächst, und an die Bewohner von {settlement} verteilt.",
       "business": "farm_shop"
     },
     {
@@ -563,7 +563,7 @@
       "roof_color": "#7a5a3a",
       "accent": "#6b4e3a",
       "function": "Laden der Gründungsgemeinschaft · Brot und Gebäck",
-      "text": "Ein kleiner Laden in der Marktzeile von {settlement}. Hier arbeitet die Gründungsgemeinschaft.\n\n[i]Einkaufen, Preise und eigene Läden von Spielerinnen und Spielern folgen mit der Wirtschaft (Phase 6).[/i]",
+      "text": "Ein kleiner Laden in der Marktzeile von {settlement}. Hier arbeitet die Gründungsgemeinschaft.\n\n[i]Hier kannst du einkaufen und eine Schicht arbeiten. Eigene Betriebe gründest du zu Hause.[/i]",
       "variant": 0,
       "business": "bakery"
     },
@@ -585,7 +585,7 @@
       "roof_color": "#7a5a3a",
       "accent": "#6b4e3a",
       "function": "Laden der Gründungsgemeinschaft · Lebensmittel und Dinge des Alltags",
-      "text": "Ein kleiner Laden in der Marktzeile von {settlement}. Hier arbeitet die Gründungsgemeinschaft.\n\n[i]Einkaufen, Preise und eigene Läden von Spielerinnen und Spielern folgen mit der Wirtschaft (Phase 6).[/i]",
+      "text": "Ein kleiner Laden in der Marktzeile von {settlement}. Hier arbeitet die Gründungsgemeinschaft.\n\n[i]Hier kannst du einkaufen und eine Schicht arbeiten. Eigene Betriebe gründest du zu Hause.[/i]",
       "variant": 1,
       "business": "grocer"
     },
@@ -607,7 +607,7 @@
       "roof_color": "#7a5a3a",
       "accent": "#6b4e3a",
       "function": "Laden der Gründungsgemeinschaft · Werkzeug, Nägel, Reparaturen",
-      "text": "Ein kleiner Laden in der Marktzeile von {settlement}. Hier arbeitet die Gründungsgemeinschaft.\n\n[i]Einkaufen, Preise und eigene Läden von Spielerinnen und Spielern folgen mit der Wirtschaft (Phase 6).[/i]",
+      "text": "Ein kleiner Laden in der Marktzeile von {settlement}. Hier arbeitet die Gründungsgemeinschaft.\n\n[i]Hier kannst du einkaufen und eine Schicht arbeiten. Eigene Betriebe gründest du zu Hause.[/i]",
       "variant": 2,
       "business": "smith"
     }
@@ -687,7 +687,7 @@
         14.2
       ],
       "name": "Marktstand",
-      "text": "Ein improvisierter Marktstand – noch ohne Händler.\n\n[i]Kaufen und Verkaufen folgt ab Phase 6.[/i]"
+      "text": "Ein improvisierter Marktstand – noch ohne festen Händler.\n\n[i]Gekauft wird in den Läden und beim Handelsposten. Markttage kommen mit den Veranstaltungen.[/i]"
     },
     {
       "kind": "cart",

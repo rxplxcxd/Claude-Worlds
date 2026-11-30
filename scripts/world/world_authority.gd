@@ -22,7 +22,7 @@ extends RefCounted
 
 const LOG_MAX := 500
 const APPLIED_MAX := 2000
-const KINDS := ["set_policy", "set_priorities", "close_path", "open_path", "join_settlement", "leave_settlement", "delete_account", "talk"]
+const KINDS := ["set_policy", "set_priorities", "close_path", "open_path", "join_settlement", "leave_settlement", "delete_account", "talk", "buy", "work_shift", "found_business", "business_policy", "withdraw", "give_gift"]
 
 var config: Dictionary = {}
 var rules: Dictionary = {"player_migration_enabled": false}   # Phase 8
@@ -147,7 +147,7 @@ func snapshot(settlement_id: String) -> Dictionary:
 ## client must see identically; excludes local-only presentation data).
 static func state_hash(record: Dictionary) -> String:
 	var shared := {}
-	for k in ["settlement_id", "npcs", "core", "social", "lifecycle", "visual_states", "resident_player_ids", "founder_status", "admin_player_ids", "nav_changes", "authority"]:
+	for k in ["settlement_id", "npcs", "core", "social", "lifecycle", "visual_states", "resident_player_ids", "founder_status", "admin_player_ids", "nav_changes", "authority", "economy"]:
 		if record.has(k):
 			shared[k] = record[k]
 	return JSON.stringify(JSON.parse_string(JSON.stringify(shared)), "", true).sha256_text()
@@ -220,9 +220,10 @@ func _check_permission(record: Dictionary, issuer: String, kind: String) -> Stri
 			return ""
 		"leave_settlement", "delete_account":
 			return "" if issuer in residents or issuer == record.get("founder_player_id", "") else "not a resident"
-		"talk":
-			# conversations: everybody who lives here (visitors with travel, Phase 8)
-			return "" if issuer in residents or issuer == record.get("founder_player_id", "") else "only residents can talk to the people here"
+		"talk", "buy", "work_shift", "found_business", "business_policy", "withdraw", "give_gift":
+			# conversations and the economy: everybody who lives here (visitors with travel, Phase 8);
+			# settlement-wide economic policy is checked against the administration below
+			return "" if issuer in residents or issuer == record.get("founder_player_id", "") else "only residents can do this here"
 		_:
 			return "" if issuer in admins_of(record) else "only the settlement administration may do this"
 
@@ -305,6 +306,53 @@ func _apply(record: Dictionary, issuer: String, kind: String, payload: Dictionar
 			var name := str(payload.get("name", "Nachbar:in")).substr(0, 32)
 			var res := SocialCore.talk(record, npc, pid, name, topic, day, cfg, mood, extra)
 			return {"ok": true, "result": {"line": res["line"], "kind": res["edge"]["kind"], "affinity": res["edge"]["affinity"], "trust": res["edge"]["trust"], "next": res["next"], "opener": res["opener"]}}
+		"buy":
+			var r1 := EconomyCore.buy(record, issuer, str(payload.get("building", "")), str(payload.get("item", "")), t)
+			if not r1["ok"]:
+				return {"ok": false, "reason": r1["reason"]}
+			return {"ok": true, "result": r1}
+		"work_shift":
+			var day1 := SettlementCore.day_index(t, settlement_offset(record))
+			var r2 := EconomyCore.work_shift(record, issuer, str(payload.get("building", "")), day1, t, config, SettlementCore.building_types(record, data_for(record)))
+			if not r2["ok"]:
+				return {"ok": false, "reason": r2["reason"]}
+			return {"ok": true, "result": r2}
+		"found_business":
+			var home := str(payload.get("building", ""))
+			if home != "bld_player_home":
+				return {"ok": false, "reason": "Einen eigenen Betrieb gibt es zunächst in deinem Zuhause (Grundstücke: Phase 7)."}
+			if not (issuer in admins_of(record) or float(record.get("core", {}).get("coverage", {}).get("verwaltung", 0.0)) > 0.0):
+				return {"ok": false, "reason": "Die Gemeindeverwaltung muss die Gründung genehmigen – sie ist gerade nicht besetzt."}
+			var day2 := SettlementCore.day_index(t, settlement_offset(record))
+			var r3 := EconomyCore.found_business(record, issuer, home, str(payload.get("kind", "")), day2, t)
+			if not r3["ok"]:
+				return {"ok": false, "reason": r3["reason"]}
+			core["events"].append({"t": t, "kind": "business_founded", "player": issuer, "building": home})
+			return {"ok": true, "result": {"label": r3["business"]["label"]}}
+		"business_policy":
+			if str(payload.get("key", "")) == "positions":
+				var evp: Array = []
+				var rp := EconomyCore.set_positions(record, issuer, str(payload.get("building", "")), int(payload.get("value", 0)), SettlementCore.day_index(t, settlement_offset(record)), evp, t)
+				core["events"].append_array(evp)
+				return {"ok": rp["ok"], "reason": rp.get("reason", ""), "result": rp}
+			var r4 := EconomyCore.set_policy(record, issuer, str(payload.get("building", "")), str(payload.get("key", "")), str(payload.get("value", "")), issuer in admins_of(record))
+			if not r4["ok"]:
+				return {"ok": false, "reason": r4["reason"]}
+		"withdraw":
+			var r5 := EconomyCore.withdraw(record, issuer, str(payload.get("building", "")), int(payload.get("cents", 0)), t)
+			if not r5["ok"]:
+				return {"ok": false, "reason": r5["reason"]}
+			return {"ok": true, "result": r5}
+		"give_gift":
+			var npc2 := SettlementCore._npc(record, str(payload.get("npc_id", "")))
+			var item := str(payload.get("item", ""))
+			if npc2.is_empty() or not bool(EconomyCore.cfg()["items"].get(item, {}).get("gift", false)):
+				return {"ok": false, "reason": "Das kann man nicht verschenken."}
+			if not EconomyCore.take_item(record, issuer, item):
+				return {"ok": false, "reason": "Du hast das nicht dabei."}
+			var day3 := SettlementCore.day_index(t, settlement_offset(record))
+			var res3 := SocialCore.gift(record, npc2, "player:" + issuer, str(payload.get("name", "Nachbar:in")).substr(0, 32), str(EconomyCore.cfg()["items"][item]["label"]), day3)
+			return {"ok": true, "result": res3}
 		"join_settlement":
 			record["resident_player_ids"].append(issuer)
 			core["events"].append({"t": t, "kind": "player_joined", "player": issuer})

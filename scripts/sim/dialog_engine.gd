@@ -89,6 +89,12 @@ static func context(record: Dictionary, r: Dictionary, player_id: String, player
 	var mem := _recent_memory(r, day)
 	facts["has:memory"] = not mem.is_empty()
 	vars["memory"] = str(mem.get("text", ""))
+	# economy (Phase 6): money worries, recent price changes
+	facts["has:money_worries"] = EconomyCore.worried(record, r)
+	var pn := _price_news(record)
+	facts["has:price_news"] = pn != ""
+	vars["price_news"] = pn
+	vars["wage_arrears"] = ""
 	var news := _news(record, day, id)
 	facts["has:news"] = news != ""
 	vars["news"] = news
@@ -113,6 +119,20 @@ static func _recent_memory(r: Dictionary, day: int) -> Dictionary:
 
 
 ## Something people talk about: recent events of the settlement (7 days).
+static func _price_news(record: Dictionary) -> String:
+	var evs: Array = record.get("core", {}).get("events", [])
+	var c := EconomyCore.cfg()
+	for i in range(evs.size() - 1, maxi(-1, evs.size() - 40), -1):
+		var ev: Dictionary = evs[i]
+		if str(ev.get("kind", "")) == "price_change":
+			var d: Dictionary = ev.get("data", ev)
+			var g := str(d.get("good", ""))
+			var up := int(d.get("to", 0)) > int(d.get("from", 0))
+			var label := str(c.get("goods", {}).get(g, {}).get("label", g))
+			return ("%s ist teurer geworden – es ist knapp." if up else "%s ist günstiger geworden – es gibt gerade reichlich.") % label
+	return ""
+
+
 static func _news(record: Dictionary, day: int, npc_id: String) -> String:
 	var evs: Array = record.get("core", {}).get("events", [])
 	for i in range(evs.size() - 1, maxi(-1, evs.size() - 60), -1):

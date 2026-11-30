@@ -101,6 +101,9 @@ func _process(_delta: float) -> void:
 
 # --- building -------------------------------------------------------------
 
+var _wallet_label: Label
+
+
 func _build_info_panel() -> void:
 	var panel := PanelContainer.new()
 	panel.name = "InfoPanel"
@@ -119,6 +122,15 @@ func _build_info_panel() -> void:
 	_status_label.add_theme_font_size_override("font_size", 14)
 	_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_status_label)
+	_wallet_label = Label.new()
+	_wallet_label.name = "Wallet"
+	_wallet_label.add_theme_color_override("font_color", UiTheme.ACCENT)
+	_wallet_label.add_theme_font_size_override("font_size", 14)
+	_wallet_label.visible = false
+	box.add_child(_wallet_label)
+	EventBus.wallet_changed.connect(func(text: String):
+		_wallet_label.text = text
+		_wallet_label.visible = text != "")
 	_info_panel = panel
 	var summary := AssetRegistry.get_status_summary()
 	if summary["world_placeholders"] > 0:

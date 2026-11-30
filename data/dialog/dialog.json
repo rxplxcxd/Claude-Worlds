@@ -727,6 +727,89 @@
     "familiarity": 0.04
    },
    "next": []
+  },
+  "prices": {
+   "label": "Über Preise reden",
+   "when": [
+    "adult",
+    "has:price_news"
+   ],
+   "weight": 1,
+   "mix": false,
+   "answers": [
+    {
+     "when": [
+      "has:money_worries"
+     ],
+     "text": [
+      "„{price_news} Ehrlich gesagt wird es bei uns gerade eng.“",
+      "„{price_news} Wir müssen zurzeit jeden Kredit umdrehen.“"
+     ],
+     "effects": {
+      "trust": 0.02
+     }
+    },
+    {
+     "when": [
+      "trait:ambition>0.65"
+     ],
+     "text": [
+      "„{price_news} Wer jetzt klug wirtschaftet, hat später mehr davon.“"
+     ]
+    },
+    {
+     "when": [],
+     "text": [
+      "„{price_news} Man merkt es beim Einkaufen.“",
+      "„{price_news} Mal sehen, wie lange das so bleibt.“"
+     ]
+    }
+   ],
+   "effects": {
+    "affinity": 0.02,
+    "familiarity": 0.04
+   },
+   "next": [
+    "work",
+    "chat"
+   ]
+  },
+  "money": {
+   "label": "Wie kommst du zurecht?",
+   "when": [
+    "adult",
+    "has:money_worries",
+    "familiarity>0.15"
+   ],
+   "weight": 2,
+   "mix": false,
+   "answers": [
+    {
+     "when": [
+      "trust>0.35"
+     ],
+     "text": [
+      "„Danke, dass du fragst. Das Geld reicht gerade nicht ganz – aber die Gemeinde hilft mit dem Nötigsten.“"
+     ],
+     "effects": {
+      "trust": 0.04,
+      "affinity": 0.03
+     }
+    },
+    {
+     "when": [],
+     "text": [
+      "„Es geht schon irgendwie.“ – {first} wirkt bedrückt."
+     ]
+    }
+   ],
+   "effects": {
+    "familiarity": 0.04
+   },
+   "next": [
+    "help",
+    "chat"
+   ]
   }
  },
  "farewell": {

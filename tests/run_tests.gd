@@ -653,6 +653,7 @@ func _run() -> void:
 	_test_social_life()
 	_test_dialog()
 	_test_council_seats()
+	_test_economy()
 
 	print("")
 	print("Passed: %d  Failed: %d" % [_passed, _failed.size()])
@@ -2142,6 +2143,128 @@ func _test_council_seats() -> void:
 	world.load_world()
 	check(CouncilSeats.holder_of(world.landmark_state(Landmarks.WORLD_COUNCIL), seat) == "plr_a", "the reservation survives saving and loading the world")
 	world.use_storage("user://test_world_state.json", false)
+
+
+## Phase 6 – economy (docs/ECONOMY_SYSTEM.md): exact bookkeeping, wages from
+## real shifts, prices from scarcity, businesses, player commands.
+func _test_economy() -> void:
+	print("[economy – phase 6]")
+	var cfg := SettlementSim.load_config()
+	var data := SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json")
+	var day0 := 20800
+	var mk := func(sid: String) -> Dictionary:
+		var r := {"settlement_id": sid, "npcs": NpcRoster.generate(sid, data.buildings, cfg.get("founding_population", {}).get("composition", [])), "resident_player_ids": ["plr_a"], "region_factors": {"food": 1.0, "water": 1.0, "energy": 1.0, "materials": 1.0}}
+		SettlementCore.ensure(r, cfg, day0)
+		return r
+	var a: Dictionary = mk.call("stl_eco_t")
+	var b: Dictionary = mk.call("stl_eco_t")
+	SettlementCore.day_step(a, data, cfg, day0, 60)
+	var m0 := EconomyCore.total_money(a)
+	var lowest_food := 1 << 30
+	var highest_food := 0
+	for d in range(1, 120):
+		SettlementCore.day_step(a, data, cfg, day0 + d, 60)
+		lowest_food = mini(lowest_food, int(a["economy"]["prices"]["food"]))
+		highest_food = maxi(highest_food, int(a["economy"]["prices"]["food"]))
+	for d in 120:
+		SettlementCore.day_step(b, data, cfg, day0 + d, 60)
+	var ec: Dictionary = a["economy"]
+	check(EconomyCore.total_money(a) == m0, "money is conserved: 120 days of wages, sales, imports, exports – the sum over all accounts incl. the outside world is unchanged")
+	check(JSON.stringify(a["economy"]) == JSON.stringify(b["economy"]), "the economy is deterministic (same seeds, same books)")
+	check(WorldAuthority.state_hash(a) != WorldAuthority.state_hash({"settlement_id": a["settlement_id"], "npcs": a["npcs"], "core": a["core"]}), "the economy is part of the shared, hashed settlement state")
+	var paid := 0
+	for k in ec["accounts"]:
+		if str(k).begins_with("hh:") and int(ec["accounts"][k]) > 0:
+			paid += 1
+	check(paid >= 8 and int(ec["stats"]["wages_day"]) > 0 and int(ec["stats"]["worried_households"]) == 0, "wages from the real shifts reach the households (%d households with savings, %s wages today, %d with money worries)" % [paid, EconomyCore.fmt(int(ec["stats"]["wages_day"])), int(ec["stats"]["worried_households"])])
+	var open := 0
+	var levels := 0
+	for bid in ec["businesses"]:
+		var bz: Dictionary = ec["businesses"][bid]
+		if bz["kind"] != "public":
+			open += 1 if bz["status"] == "open" else 0
+			levels += int(bz["level"])
+	check(open >= 8 and levels > open, "businesses sell, pay their staff and grow (%d open, %d expansions)" % [open, levels - open])
+	check(highest_food <= int(EconomyCore.cfg()["goods"]["food"]["base"]) * 2 and lowest_food >= int(EconomyCore.cfg()["goods"]["food"]["base"]) / 2, "food prices stay within bounds (%s … %s)" % [EconomyCore.fmt(lowest_food), EconomyCore.fmt(highest_food)])
+	# scarcity raises the price – at most 5 % a day – and the change is logged with its cause
+	var p0 := int(ec["prices"]["food"])
+	a["core"]["stocks"]["food"] = 5.0
+	SettlementCore.day_step(a, data, cfg, day0 + 120, 60)
+	var p1 := int(ec["prices"]["food"])
+	check(p1 > p0 and p1 <= int(ceil(p0 * 1.05)) + 1, "scarcity raises the price, at most 5 %% a day (%s → %s)" % [EconomyCore.fmt(p0), EconomyCore.fmt(p1)])
+	for d in range(121, 132):
+		a["core"]["stocks"]["food"] = 5.0
+		SettlementCore.day_step(a, data, cfg, day0 + d, 60)
+	check((a["core"]["events"] as Array).any(func(e): return e["kind"] == "price_change" and str(e.get("data", e).get("cause", "")) == "knapp"), "a strong price change is logged with its cause")
+	# public wages never fail: an empty community fund borrows, and repays later
+	ec["accounts"]["world"] = int(ec["accounts"]["world"]) + int(ec["accounts"]["settlement"])
+	ec["accounts"]["settlement"] = 0
+	var unpaid_before := (a["core"]["events"] as Array).filter(func(e): return e["kind"] == "quit_unpaid").size()
+	SettlementCore.day_step(a, data, cfg, day0 + 132, 60)
+	var debt1 := int(ec.get("debt", 0))
+	check(debt1 > 0 and (a["core"]["events"] as Array).filter(func(e): return e["kind"] == "quit_unpaid").size() == unpaid_before, "an empty community fund borrows so that public wages and water/energy are always paid")
+	var peak := debt1
+	for d in range(133, 230):
+		SettlementCore.day_step(a, data, cfg, day0 + d, 60)
+		peak = maxi(peak, int(ec.get("debt", 0)))
+	check(int(ec.get("debt", 0)) < peak and EconomyCore.total_money(a) == m0, "after refilling the stores the loan is paid back from the community's income, money is still conserved (peak %s, left %s)" % [EconomyCore.fmt(peak), EconomyCore.fmt(int(ec.get("debt", 0)))])
+	# a private business that cannot pay: its staff leave after 3 unpaid days
+	var c: Dictionary = mk.call("stl_eco_q")
+	SettlementCore.day_step(c, data, cfg, day0, 60)
+	var ecc: Dictionary = c["economy"]
+	ecc["businesses"]["bld_shop_smith"]["owner"] = "player:plr_x"
+	for d in range(1, 6):
+		ecc["accounts"]["world"] = int(ecc["accounts"]["world"]) + int(ecc["accounts"]["biz:bld_shop_smith"])
+		ecc["accounts"]["biz:bld_shop_smith"] = 0
+		SettlementCore.day_step(c, data, cfg, day0 + d, 60)
+	check((c["core"]["events"] as Array).any(func(e): return e["kind"] == "quit_unpaid" and e.get("data", e).get("building", "") == "bld_shop_smith"), "nobody works for nothing: after 3 unpaid days the staff of a broke private business quit")
+	# players: buying, working, founding, gifts – through the world authority
+	var recs: Array = [{"settlement_id": "stl_eco_auth", "template_path": "res://data/settlement_templates/founding_basic.json", "founder_player_id": "plr_f",
+		"resident_player_ids": ["plr_f"], "admin_player_ids": ["plr_f"], "founded_at_unix": 1795000000, "time_zone": {"name": "Test/CET", "offset_min": 60}}]
+	var now := [1795000000 + 3600 * 30]
+	var auth := WorldAuthority.create(func(): return recs, func(): return now[0], cfg)
+	auth.ensure_population(recs[0])
+	var cl := LocalWorldClient.connect_to(auth, "plr_f")
+	cl.submit({"kind": "talk", "settlement_id": "stl_eco_auth", "payload": {"npc_id": recs[0]["npcs"][1]["npc_id"], "topic": "chat"}})
+	var r0: Dictionary = recs[0]
+	var start := EconomyCore.balance(r0, "player:plr_f")
+	var buy := cl.submit({"kind": "buy", "settlement_id": "stl_eco_auth", "payload": {"building": "bld_shop_bakery", "item": "pastry"}})
+	check(buy.get("ok", false) and EconomyCore.balance(r0, "player:plr_f") == start - int(buy["result"]["price"]) and int(EconomyCore.inventory(r0, "plr_f").get("pastry", 0)) == 1, "buying: the price moves from the player to the bakery, the pastry is in the inventory")
+	var wrong := cl.submit({"kind": "buy", "settlement_id": "stl_eco_auth", "payload": {"building": "bld_shop_bakery", "item": "car"}})
+	var too_much := cl.submit({"kind": "buy", "settlement_id": "stl_eco_auth", "payload": {"building": "bld_trade_post", "item": "car"}})
+	check(not wrong.get("ok", true) and not too_much.get("ok", true), "a bakery sells no cars, and nobody buys without the money (%s)" % str(too_much.get("reason", "")))
+	var w1 := cl.submit({"kind": "work_shift", "settlement_id": "stl_eco_auth", "payload": {"building": "bld_farm_shop"}})
+	cl.submit({"kind": "work_shift", "settlement_id": "stl_eco_auth", "payload": {"building": "bld_farm_shop"}})
+	var w3 := cl.submit({"kind": "work_shift", "settlement_id": "stl_eco_auth", "payload": {"building": "bld_farm_shop"}})
+	check(w1.get("ok", false) and int(w1["result"]["pay"]) > 0 and not w3.get("ok", true), "a shift pays a wage (%s for 4 h); more than 8 hours a day are refused" % EconomyCore.fmt(int(w1.get("result", {}).get("pay", 0))))
+	var f1 := cl.submit({"kind": "found_business", "settlement_id": "stl_eco_auth", "payload": {"building": "bld_player_home", "kind": "backstube"}})
+	var f2 := cl.submit({"kind": "found_business", "settlement_id": "stl_eco_auth", "payload": {"building": "bld_player_home", "kind": "werkstatt"}})
+	var f3 := cl.submit({"kind": "found_business", "settlement_id": "stl_eco_auth", "payload": {"building": "bld_house_1", "kind": "werkstatt"}})
+	check(f1.get("ok", false) and not f2.get("ok", true) and not f3.get("ok", true) and r0["economy"]["businesses"]["bld_player_home"]["owner"] == "player:plr_f", "a player founds a business at home (start capital); a second one, or one in someone else's house, is refused")
+	var food_before := float(r0["core"]["stocks"]["food"])
+	cl.submit({"kind": "work_shift", "settlement_id": "stl_eco_auth", "payload": {"building": "bld_player_home"}})
+	var pos := cl.submit({"kind": "business_policy", "settlement_id": "stl_eco_auth", "payload": {"building": "bld_player_home", "key": "positions", "value": "1"}})
+	now[0] += 86400 * 2
+	cl.submit({"kind": "talk", "settlement_id": "stl_eco_auth", "payload": {"npc_id": recs[0]["npcs"][1]["npc_id"], "topic": "farewell"}})
+	var hb: Dictionary = r0["economy"]["businesses"]["bld_player_home"]
+	check(pos.get("ok", false) and float(hb["produced"].get("food", 0.0)) > 0.0, "the player's bakery bakes from the hours worked there and sells to the community store (%.1f rations)" % float(hb["produced"].get("food", 0.0)))
+	var pa := float(SocialCore.edge(r0, recs[0]["npcs"][1]["npc_id"], "player:plr_f").get("affinity", 0.0))
+	var g1 := cl.submit({"kind": "give_gift", "settlement_id": "stl_eco_auth", "payload": {"npc_id": recs[0]["npcs"][1]["npc_id"], "item": "pastry", "name": "F"}})
+	var g2 := cl.submit({"kind": "give_gift", "settlement_id": "stl_eco_auth", "payload": {"npc_id": recs[0]["npcs"][1]["npc_id"], "item": "pastry", "name": "F"}})
+	check(g1.get("ok", false) and float(SocialCore.edge(r0, recs[0]["npcs"][1]["npc_id"], "player:plr_f")["affinity"]) > pa and not g2.get("ok", true), "a bought pastry can be given away: the relationship warms, the gift is gone (\"%s\")" % str(g1.get("result", {}).get("line", "")))
+	var levy := cl.submit({"kind": "business_policy", "settlement_id": "stl_eco_auth", "payload": {"key": "levy", "value": "0.3"}})
+	var cl2 := LocalWorldClient.connect_to(auth, "plr_stranger")
+	var bad := cl2.submit({"kind": "buy", "settlement_id": "stl_eco_auth", "payload": {"building": "bld_shop_bakery", "item": "pastry"}})
+	check(levy.get("ok", false) and is_equal_approx(float(r0["economy"]["levy"]), 0.3) and not bad.get("ok", true), "the administration sets the community levy; non-residents cannot trade here")
+	# repairs use building materials
+	var dd: Dictionary = mk.call("stl_eco_m")
+	SettlementCore.day_step(dd, data, cfg, day0, 60)
+	for bid in dd["core"]["condition"]:
+		dd["core"]["condition"][bid] = 0.5
+	var m_before := float(dd["core"]["stocks"]["materials"])
+	SettlementCore.day_step(dd, data, cfg, day0 + 1, 60)
+	var used := float(dd["economy"]["stats"].get("materials_used", 0.0))
+	check(used > 0.0, "repairs use building materials from the workshop (%.1f units today)" % used)
 
 
 static func t0_social(day: int) -> int:

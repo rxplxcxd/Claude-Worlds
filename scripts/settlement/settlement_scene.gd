@@ -269,6 +269,8 @@ func _build_npcs() -> void:
 	# Phase 3: bring the living world to NOW before anything is shown
 	# (catch-up after absence is event-driven and invisible), then persist.
 	sim = SettlementSim.create(record, data, int(GameClock.get_utc_unix()))
+	EconomyCore.ensure(record, data, SettlementCore.day_index(int(GameClock.get_utc_unix()), sim.offset_min()), sim.config)   # Phase 6
+	_emit_wallet.call_deferred()
 	if WorldState.authority:
 		WorldState.authority.attach_hot(sim)   # tier S0/S1 while the scene is open
 	sim.store()
@@ -410,6 +412,7 @@ func _process(delta: float) -> void:
 func persist() -> void:
 	if sim:
 		sim.store()
+		_emit_wallet()
 		WorldState.save_world()
 
 
@@ -743,6 +746,113 @@ func _refresh_building_card(it: Interactable) -> void:
 		it.actions = _base_cards[bid][1] + SettlementReport.admin_actions(record, LocalProfile.player_id)
 	else:
 		it.text = SettlementReport.building_text(record, data, sim.config, bid, _base_cards[bid][0], t, sim.offset_min())
+		it.actions = _base_cards[bid][1].duplicate()
+	# Phase 6: the business in this building, what it sells, work, own business
+	var eco := EconomyCore.business_card(record, bid, LocalProfile.player_id)
+	if ty == "town_hall":
+		eco = EconomyCore.summary(record)
+	if eco != "":
+		it.text += "\n\n" + eco
+	it.actions = it.actions + _eco_actions(bid, ty)
+
+
+func _eco_actions(bid: String, ty: String) -> Array:
+	var out: Array = []
+	var ec: Dictionary = record.get("economy", {})
+	if ec.is_empty():
+		return out
+	var c := EconomyCore.cfg()
+	var b: Dictionary = ec["businesses"].get(bid, {})
+	var mine: bool = not b.is_empty() and b["owner"] == EconomyCore.player_account(LocalProfile.player_id)
+	if not b.is_empty() and b["status"] != "closed":
+		out.append({"id": "eco:work", "label": "Im eigenen Betrieb arbeiten (4 h)" if mine else "Schicht arbeiten (4 h)"})
+		for item in c["items"]:
+			if not str(item).begins_with("_") and b["key"] in c["items"][item]["seller"]:
+				out.append({"id": "eco:buy:" + item, "label": "Kaufen: %s (%s)" % [c["items"][item]["label"], EconomyCore.fmt(EconomyCore.item_price(record, item))]})
+	if mine:
+		out.append({"id": "eco:withdraw", "label": "Gewinn entnehmen"})
+		var pos := int(b.get("positions", 0))
+		if pos < int(c["player"]["max_positions"]):
+			out.append({"id": "eco:positions:%d" % (pos + 1), "label": "Stelle ausschreiben (%d → %d)" % [pos, pos + 1]})
+		if pos > 0:
+			out.append({"id": "eco:positions:%d" % (pos - 1), "label": "Stelle streichen (%d → %d)" % [pos, pos - 1]})
+		var nxt: String = {"low": "normal", "normal": "high", "high": "low"}[str(b["wage_policy"])]
+		out.append({"id": "eco:wage:" + nxt, "label": "Lohnniveau: %s → %s" % [{"low": "niedrig", "normal": "normal", "high": "hoch"}[str(b["wage_policy"])], {"low": "niedrig", "normal": "normal", "high": "hoch"}[nxt]]})
+		out.append({"id": "eco:status:" + ("closed" if b["status"] != "closed" else "open"), "label": "Betrieb schließen" if b["status"] != "closed" else "Betrieb wieder öffnen"})
+	if bid == "bld_player_home" and (b.is_empty() or b["status"] == "closed") and not mine:
+		for k in c["player"]["found_kinds"]:
+			if str(k).begins_with("_"):
+				continue
+			out.append({"id": "eco:found:" + k, "label": "Gründen: %s (%s)" % [c["player"]["found_kinds"][k]["label"], EconomyCore.fmt(int(c["player"]["found_cost"]))]})
+	if ty == "town_hall" and LocalProfile.player_id in WorldAuthority.admins_of(record):
+		var lv := float(ec["levy"])
+		out.append({"id": "eco:levy:%.2f" % maxf(0.0, lv - 0.05), "label": "Gemeinschaftsabgabe senken (%d %%)" % int(round(maxf(0.0, lv - 0.05) * 100))})
+		out.append({"id": "eco:levy:%.2f" % minf(0.4, lv + 0.05), "label": "Gemeinschaftsabgabe erhöhen (%d %%)" % int(round(minf(0.4, lv + 0.05) * 100))})
+	return out
+
+
+## Phase 6 actions on a building card: commands to the world authority.
+func _eco_action(bid: String, action_id: String) -> void:
+	var parts := action_id.split(":")
+	var cmd := {"settlement_id": record.get("settlement_id", ""), "payload": {"building": bid}}
+	match parts[1]:
+		"work":
+			cmd["kind"] = "work_shift"
+		"buy":
+			cmd["kind"] = "buy"
+			cmd["payload"]["item"] = parts[2]
+		"found":
+			cmd["kind"] = "found_business"
+			cmd["payload"]["kind"] = parts[2]
+		"withdraw":
+			cmd["kind"] = "withdraw"
+			cmd["payload"]["cents"] = EconomyCore.balance(record, "biz:" + bid)
+		"wage", "status", "positions":
+			cmd["kind"] = "business_policy"
+			cmd["payload"]["key"] = {"wage": "wage_policy", "status": "status", "positions": "positions"}[parts[1]]
+			cmd["payload"]["value"] = parts[2]
+		"levy":
+			cmd["kind"] = "business_policy"
+			cmd["payload"]["key"] = "levy"
+			cmd["payload"]["value"] = parts[2]
+		_:
+			return
+	var res := WorldState.client.submit(cmd) if WorldState.client else {"ok": false, "reason": "offline"}
+	var msg := ""
+	if not res.get("ok", false):
+		msg = "Nicht möglich: " + str(res.get("reason", ""))
+	else:
+		var r: Dictionary = res.get("result", {})
+		match parts[1]:
+			"work":
+				msg = "Schicht gearbeitet (%d h) – Lohn %s." % [int(r.get("hours", 0)), EconomyCore.fmt(int(r.get("pay", 0)))] if int(r.get("pay", 0)) > 0 else "Schicht im eigenen Betrieb gearbeitet – das zählt ab morgen in der Produktion."
+				player.perform({"clip": "interact"}, player.global_position + Vector2(0, -10))
+			"buy":
+				msg = "Gekauft: %s für %s." % [EconomyCore.cfg()["items"][parts[2]]["label"], EconomyCore.fmt(int(r.get("price", 0)))]
+				if EconomyCore.cfg()["items"][parts[2]].has("vehicle"):
+					EventBus.vehicle_owned.emit(str(EconomyCore.cfg()["items"][parts[2]]["vehicle"]))
+			"found":
+				msg = "Gegründet: %s. Arbeite dort, damit er produziert." % str(r.get("label", ""))
+			"withdraw":
+				msg = "Entnommen: %s." % EconomyCore.fmt(int(r.get("amount", 0)))
+			_:
+				msg = "Gespeichert."
+	EventBus.toast_requested.emit(msg)
+	_emit_wallet()
+	persist()
+	var node: Building = building_nodes.get(bid)
+	if node:
+		_refresh_building_card(node._interactable)
+		EventBus.interaction_opened.emit(node._interactable.to_info())
+
+
+func _emit_wallet() -> void:
+	if record.has("economy"):
+		var inv := EconomyCore.inventory(record, LocalProfile.player_id)
+		var things: Array = []
+		for k in inv:
+			things.append("%s ×%d" % [EconomyCore.cfg()["items"].get(k, {}).get("label", k), int(inv[k])])
+		EventBus.wallet_changed.emit("Guthaben: %s%s" % [EconomyCore.fmt(EconomyCore.balance(record, EconomyCore.player_account(LocalProfile.player_id))), ("\n" + ", ".join(PackedStringArray(things))) if not things.is_empty() else ""])
 
 
 func _on_interaction_action(interaction_id: String, action_id: String) -> void:
@@ -752,6 +862,18 @@ func _on_interaction_action(interaction_id: String, action_id: String) -> void:
 			var res := WorldState.client.submit(cmd)
 			EventBus.toast_requested.emit("Die Verwaltung hat entschieden." if res.get("ok", false) else "Abgelehnt: " + str(res.get("reason", "")))
 			persist()
+		return
+	if action_id.begins_with("eco:") and sim:
+		_eco_action(interaction_id.trim_suffix(":door"), action_id)
+		return
+	if action_id.begins_with("gift:") and sim and _npc_by_id.has(interaction_id):
+		var resg := WorldState.client.submit({"kind": "give_gift", "settlement_id": record.get("settlement_id", ""), "payload": {"npc_id": interaction_id, "item": action_id.get_slice(":", 1), "name": LocalProfile.display_name}}) if WorldState.client else {}
+		var ng: Npc = _npc_by_id[interaction_id]
+		ng.rig.play("greet", true)
+		ng.refresh_card(sim, int(GameClock.get_utc_unix()), _names, str(resg.get("result", {}).get("line", resg.get("reason", ""))))
+		EventBus.interaction_opened.emit(ng._interactable.to_info())
+		_emit_wallet()
+		persist()
 		return
 	if action_id == "enter":
 		enter_building(interaction_id.trim_suffix(":door"))
@@ -963,6 +1085,9 @@ func change_floor(step: int) -> void:
 
 
 func _interior_wealth() -> float:
+	var w := EconomyCore.wealth(record)       # Phase 6: savings of the households
+	if w >= 0.0:
+		return w
 	var pop := SettlementCore.alive_npcs(record).size() if record.has("npcs") else 10
 	var stocks: Dictionary = record.get("core", {}).get("stocks", {})
 	var food_days := float(stocks.get("food", 0.0)) / maxf(1.0, float(pop))

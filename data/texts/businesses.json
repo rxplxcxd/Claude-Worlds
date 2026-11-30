@@ -1,6 +1,6 @@
 {
-  "_comment": "Descriptions of businesses by kind (no AI – categorised templates). A building names its kind in the settlement template (\"business\"). One template is chosen per building (stable, from the building id); placeholders: {name}, {settlement}. Player-owned businesses will set their own text later (record.business_texts[building_id], Phase 6) – this file is the fallback and the pool for NPC businesses.",
-  "dev_note": "[i]Einkaufen, Preise und eigene Läden von Spielerinnen und Spielern folgen mit der Wirtschaft (Phase 6).[/i]",
+  "_comment": "Descriptions of businesses by kind (no AI – categorised templates). A building names its kind in the settlement template (\"business\"). One template is chosen per building (stable, from the building id); placeholders: {name}, {settlement}. Player-owned businesses will set their own text later (record.business_texts[building_id], planned) – this file is the fallback and the pool for NPC businesses.",
+  "dev_note": "[i]Hier kannst du einkaufen und eine Schicht arbeiten. Eigene Betriebe gründest du zu Hause.[/i]",
   "kinds": {
     "bakery": {
       "function": "Bäckerei · Brot, Brötchen und Gebäck",

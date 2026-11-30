@@ -1,6 +1,7 @@
 # ROADMAP
 
 Phasen werden **nur nach ausdrücklicher Freigabe durch den Projektinhaber** begonnen.
+Ergänzende Langfristplanung: [Immersion & Living World Masterplan](IMMERSION_AND_LIVING_WORLD_MASTERPLAN.md) – ändert die Phasenreihenfolge nicht.
 
 | Phase | Name | Status |
 |---|---|---|

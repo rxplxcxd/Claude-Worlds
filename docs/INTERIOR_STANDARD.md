@@ -82,10 +82,21 @@ Externe Recherche: Weitere freie Pakete gibt es zwar (itch.io, OpenGameArt), sie
 - **Gedrehte Stücke** (`anchor`, `footprint` im Atlas): Die Grafik ist um den Ankerpunkt gedreht gerendert und sitzt mittig auf einer kompakten Standfläche. Beispiel: die Delegiertenplätze, in 15°-Stufen zum Rostrum gedreht.
 
 ## 8. Dynamischer Innenraumgenerator (`scripts/interior/interior_generator.gd`)
-- **Eingabe:** Gebäudetyp, Grundfläche in Kacheln, Seed, Wohlstand.
-  - Typen: `house`, `shop`, `office`, `clinic`, `workshop`, `palace`.
+- **Version 2 (0.11.0)** – gilt für **alle Siedlungsgebäude**, später auch für von Spielern gebaute Gebäude (Phase 7).
+- **Eingabe:** Gebäudetyp, Grundfläche in Kacheln, Seed, Wohlstand, Flügel/Höfe aus dem echten Grundriss, Stockwerke.
+  - 12 Typen: `house`, `shop`, `bakery`, `grocer`, `smithy`, `office` (2 Stockwerke), `clinic`, `workshop`, `depot`, `emergency`, `utility`, `palace` (2 Stockwerke, Innenhof).
+  - `type_for_building` ordnet jeden Siedlungs-Gebäudetyp zu.
   - Grundfläche von 8 × 7 bis 60 × 60.
-- **Schlüssel:** `gen:<typ>:<b>x<t>:<seed>:<wohlstand %>`. `InteriorScene.create(key)` und `resolve(key)` nehmen ihn direkt.
+- **Grundriss → Innenraum:**
+  - `key_for_building` liest die Grundfläche des Gebäudes und die festen Polygone aus `footprints.json`. Daraus entsteht eine Maske; `shape_from_mask` zerlegt sie in Rechteck-Flügel (größtes Rechteck zuerst, mindestens 4 Kacheln).
+  - **L-, U- und T-Formen** werden so zu mehreren Flügeln. Flügel werden über gemeinsame Wandabschnitte verbunden (Flur-Öffnungen, Türen, notfalls Suche über den Verbindungsgraphen).
+  - Paläste erhalten einen Innenhof.
+- **Stockwerke:**
+  - Ab 2 Stockwerken und einem Hauptflügel ≥ 14 × 10 gibt es ein Treppenhaus.
+  - Obergeschosse beginnen an der Treppe (`arrive`, kein Eingang). Gewechselt wird mit den Aktionen `stairs_up`/`stairs_down`.
+- **Verändert sich der Grundriss** (Phase 7), entsteht ein neuer Schlüssel. Möbel, die in einem Raum gleicher Art und Lage wieder Platz finden, werden dabei übernommen (geplant mit dem Baumodus).
+- **Persistenz:** Der Schlüssel wird je Gebäude in `record.interiors[bid] = {key, v}` gespeichert.
+- **Schlüssel:** `gen:<typ>:<b>x<t>:<seed>:<wohlstand %>[:w<flügel>][:c<höfe>][:s<stockwerke>][:f<geschoss>]`. `InteriorScene.create(key)` und `resolve(key)` nehmen ihn direkt.
   - Gleicher Schlüssel und gleiche `VERSION` ergeben genau denselben Innenraum.
   - Ein Gebäude speichert nur diesen Schlüssel; das ist die Persistenz. Eine neue Generator-Version ändert ältere Schlüssel nicht, weil `VERSION` Teil des Seeds ist.
 - **Aufbau:** Der Grundriss wird in Ost-West-Bänder geteilt, passend zur Kamera, die nach Norden blickt.
@@ -98,5 +109,6 @@ Externe Recherche: Weitere freie Pakete gibt es zwar (itch.io, OpenGameArt), sie
   - Die Tests bauen zusätzlich jeden Innenraum mit dem echten Laufraster.
 - **Nur eigene Grafik:** funktioniert in jedem Build.
 - **Grenzen:**
-  - Die Siedlungsgebäude behalten ihre handgemachten Innenräume. Den Generator nutzt künftig, was keine eigene Einrichtung hat, z. B. in Phase 7 (Bau).
-  - Er erzeugt rechteckige Grundrisse ohne Ausschnitte.
+  - **Generiert:** alle Siedlungsgebäude (Wohnhäuser, Läden, Bäckerei, Lebensmittel, Schmiede, Gemeindehaus, Praxis, Werkstatt, Depot, Notfallstation, Versorgung).
+  - **Handgemacht und fest:** das **Concordium** (Großer Ratssaal, Ausstellungshallen, Diplomatie, Archiv, Gästehaus, Zuflucht, Galerie, Präsidium). Die älteren handgemachten Siedlungs-Layouts bleiben als Referenzdaten erhalten, werden aber nicht mehr verwendet.
+  - Schräge oder runde Grundrisse werden auf Rechteck-Flügel gerastert.

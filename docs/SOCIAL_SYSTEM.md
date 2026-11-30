@@ -90,6 +90,8 @@ kind: acquaintance | friend | close_friend | partner | family | rival
 - Ein erreichtes Ziel wird zur Erinnerung. Nach 2 Wochen folgt ein neues.
 
 ## 7. Gespräche (Spieler ↔ NPC)
+> Seit 0.11.1 über die regelbasierte Dialog-Engine – Details in [DIALOG_SYSTEM.md](DIALOG_SYSTEM.md).
+
 - **Themen im Infofenster der Person:** Plaudern, Nach dem Befinden fragen, Über Interessen sprechen.
   - Ab einer gewissen Vertrautheit kommen hinzu: Nach Zielen fragen, Hilfe anbieten.
   - Für Vereinsmitglieder: Nach dem Verein fragen (Ort und Termin).

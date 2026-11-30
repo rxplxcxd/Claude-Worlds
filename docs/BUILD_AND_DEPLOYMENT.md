@@ -78,6 +78,20 @@ Secrets sind verschlüsselt, in Logs maskiert und für Pull Requests aus Forks n
 4. Menü → „Leistungsanzeige (FPS)“ einschalten und FPS notieren.
 5. Probleme bitte mit iPhone-Modell, iOS-Version, Hoch/Quer und Screenshot melden.
 
+## 6a. Updates ohne Cache-Leeren (seit 0.11.0) [IMPLEMENTIERT, in Chromium geprüft]
+- **Build-ID:** Jeder Build hat die ID `<technisch>-<commit>-<zeit>`.
+  - `tools/version/sync_version.py --build build/web <commit>` schreibt sie in `version.json`, in `index.html` (`WORLDS_BUILD`, `WORLDS_TECH`) und als `CACHE_VERSION` in den Service Worker.
+- **Service Worker** (nachträglich gepatcht, Marke `/*worlds-update*/`):
+  - `skipWaiting` und `clients.claim`;
+  - die Dateien beim Installieren mit `{cache:'reload'}` laden (nicht aus dem HTTP-Cache);
+  - die Seite selbst zuerst aus dem Netz holen (`no-cache`), offline aus dem Cache.
+- **Seite:**
+  - Sie vergleicht ihre eigene Build-ID mit `version.json` (`no-store`).
+  - Ist sie veraltet, löscht sie alte WORLDS-Caches, aktualisiert den Service Worker und lädt **einmal** neu (Schutz über `sessionStorage`).
+  - Kontrolliert noch ein Service Worker eines älteren Builds die Seite, wird er abgemeldet und neu geladen.
+- **Prüfung:** `node tools/web_update_check.js <buildA> <buildB>` – Build A ausliefern, dann Build B; geprüft wird, dass Seite, Cache und Service Worker auf B wechseln.
+- **Einschränkung:** Builds **vor** 0.11.0 hatten einen Service Worker, der die Seite zuerst aus dem Cache lieferte. Beim ersten Update von so einem alten Stand braucht der Browser einen Neustart der App (bzw. einen zweiten Aufruf), bis er den neuen Service Worker holt. Danach geht es automatisch.
+
 ## 7. Bekannte Hinweise
 - GitHub meldet eine Node-20-Deprecation-Warnung für `actions/*@v4` (läuft auf Node 24 weiter). Aktualisierung auf neuere Hauptversionen bei Bedarf.
 - Web-Build mit Penzilla-Assets: `index.pck` ≈ 5,2 MB (Grafiken 3,5 MB + Mipmaps).

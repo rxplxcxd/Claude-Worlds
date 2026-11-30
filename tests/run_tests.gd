@@ -651,6 +651,8 @@ func _run() -> void:
 	await _test_gameplay_polish()
 	await _test_world_council()
 	_test_social_life()
+	_test_dialog()
+	_test_council_seats()
 
 	print("")
 	print("Passed: %d  Failed: %d" % [_passed, _failed.size()])
@@ -1916,7 +1918,7 @@ func _test_interior_generator() -> void:
 				if not ok:
 					fails.append(key)
 				it.queue_free()
-	check(fails.is_empty(), "%d generated interiors (6 types, 8×7 … 50×50): no overlaps, every room reachable %s" % [n, str(fails.slice(0, 4))])
+	check(fails.is_empty(), "%d generated interiors (%d types, 8×7 … 50×50): no overlaps, every room reachable %s" % [n, InteriorGenerator.TYPES.size(), str(fails.slice(0, 4))])
 	var a := JSON.stringify(InteriorGenerator.generate("palace", Vector2i(40, 32), 7, 0.8))
 	check(a == JSON.stringify(InteriorGenerator.generate("palace", Vector2i(40, 32), 7, 0.8)), "generation is reproducible (same key, same interior)")
 	check(a != JSON.stringify(InteriorGenerator.generate("palace", Vector2i(40, 32), 8, 0.8)), "another seed gives another interior")
@@ -1926,6 +1928,33 @@ func _test_interior_generator() -> void:
 	var small := InteriorGenerator.generate("house", Vector2i(9, 8), 3, 0.5)
 	check(not small["rooms"].map(func(r): return r["kind"]).has("corridor") and small["rooms"].size() >= 2, "a small house: living room and back rooms, no corridor")
 	check(InteriorScene.layout_available(InteriorGenerator.key_for("house", Vector2i(12, 10), 1)), "generated interiors need only own art (work in every build)")
+	# every building of a settlement gets its interior from its real footprint, all floors valid
+	var data := SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json")
+	var bfails := []
+	var nb := 0
+	var floors := 0
+	for e in data.buildings:
+		var type := InteriorGenerator.type_for_building(str(e["type"]), e)
+		if type == "":
+			continue
+		nb += 1
+		var key := InteriorGenerator.key_for_building(type, e["footprint_v"], Building.footprint_spec(str(e["type"]), e), 1234, 0.6, int(e.get("storeys", 0)))
+		for f in int(InteriorScene.resolve(key).get("storeys", 1)):
+			floors += 1
+			var fl := InteriorScene.resolve(InteriorGenerator.with_floor(key, f))
+			if fl.is_empty() or not InteriorGenerator.unreachable_rooms(fl).is_empty():
+				bfails.append("%s f%d" % [e["id"], f])
+	check(nb >= 15 and floors > nb and bfails.is_empty(), "all %d settlement buildings get a generated interior from their footprint (%d floors incl. upper storeys) %s" % [nb, floors, str(bfails)])
+	# complex footprints: an L-shaped building becomes two wings joined by circulation
+	var lmask := {}
+	for y in 24:
+		for x in 30:
+			if not (x >= 14 and y < 12):
+				lmask[Vector2i(x, y)] = true
+	var shape := InteriorGenerator.shape_from_mask(lmask, Vector2i(30, 24))
+	var lkey := InteriorGenerator.key_for("office", Vector2i(30, 24), 5, 0.6, shape.get("wings", []), shape.get("courts", []))
+	var ll := InteriorScene.resolve(lkey)
+	check(shape.get("wings", []).size() >= 2 and not ll.is_empty() and InteriorGenerator.unreachable_rooms(ll).is_empty() and ll["rooms"].any(func(r): return r["kind"] in ["corridor", "hall"]), "an L-shaped footprint: %d wings, corridors, every room reachable" % shape.get("wings", []).size())
 
 
 ## Phase 5 – social life: relationships, families and children, groups,
@@ -2024,6 +2053,95 @@ func _test_social_life() -> void:
 	var res2 := LocalWorldClient.connect_to(auth, "plr_stranger").submit({"kind": "talk", "settlement_id": "stl_soc_auth", "payload": {"npc_id": target, "topic": "chat"}})
 	check(res.get("ok", false) and str(res.get("result", {}).get("line", "")) != "" and not res2.get("ok", true), "conversations are commands to the world authority: residents may talk, strangers are refused")
 	check(WorldAuthority.state_hash(recs[0]) != "" and recs[0].has("social"), "social state is part of the shared, hashed settlement state")
+
+
+## Dialogue system (docs/DIALOG_SYSTEM.md): rule-based, data-driven, context
+## dependent, no repetition, effects on the relationship.
+func _test_dialog() -> void:
+	print("[dialogue]")
+	var cfg := SettlementSim.load_config()
+	var data := SettlementData.load_from_file("res://data/settlement_templates/founding_basic.json")
+	var day0 := 20800
+	var c := {"settlement_id": "stl_dlg_t", "npcs": NpcRoster.generate("stl_dlg_t", data.buildings, cfg.get("founding_population", {}).get("composition", [])), "resident_player_ids": ["plr_a"], "region_factors": {"food": 1.0, "water": 1.0, "energy": 1.0, "materials": 1.0}}
+	SettlementCore.ensure(c, cfg, day0)
+	var pid := "player:plr_a"
+	var npc: Dictionary = SettlementCore.alive_npcs(c).filter(func(r): return not SocialCore.is_child(r, day0, cfg))[1]
+	var d := DialogEngine.data()
+	check(d["nodes"].size() >= 12 and d["openers"].size() >= 6, "dialogue content is data (%d nodes, %d openers in data/dialog/dialog.json)" % [d["nodes"].size(), d["openers"].size()])
+	var ctx := DialogEngine.context(c, npc, pid, "Test", day0, cfg, 0.6, {"hour": 9})
+	var o1 := DialogEngine.opener(ctx)
+	check(o1 != "" and o1.contains(str(npc["name"]).get_slice(" ", 0)), "a stranger introduces themself (\"%s\")" % o1)
+	# context: place and time of day change what is said
+	var at_work: String = DialogEngine.answer(DialogEngine.context(c, npc, pid, "Test", day0, cfg, 0.5, {"hour": 10, "place": "work"}), "chat")["line"]
+	var evening: String = DialogEngine.answer(DialogEngine.context(c, npc, pid, "Test", day0, cfg, 0.5, {"hour": 20, "place": "home"}), "chat")["line"]
+	check(at_work != evening, "place and time of day shape the answer (\"%s\" / \"%s\")" % [at_work, evening])
+	# no repetition: the same topic on consecutive days never gives the same line twice in a row
+	var lines := []
+	for k in 8:
+		lines.append(SocialCore.talk(c, npc, pid, "Test", "chat", day0 + k, cfg, 0.8, {"hour": 15})["line"])
+	var repeats := 0
+	for k in range(1, lines.size()):
+		if lines[k] == lines[k - 1]:
+			repeats += 1
+	var distinct := {}
+	for l in lines:
+		distinct[l] = true
+	check(repeats == 0 and distinct.size() >= 3, "no repetition: 8 small talks, %d different lines, none twice in a row" % distinct.size())
+	# follow-ups: after an answer the related topics come first, the topic just answered not again
+	var r := SocialCore.talk(c, npc, pid, "Test", "chat", day0 + 9, cfg, 0.8, {"hour": 15})
+	check(not (r["next"] as Array).has("chat") and not (r["next"] as Array).is_empty(), "the conversation goes on with follow-up options (%s)" % str(r["next"]))
+	# a conflict changes the conversation: the person opens with it, an apology is offered first
+	var e := SocialCore.edge(c, npc["npc_id"], pid)
+	e["conflict"] = true
+	var cc := DialogEngine.context(c, npc, pid, "Test", day0 + 10, cfg, 0.6, {"hour": 15})
+	var opts := DialogEngine.options(cc)
+	check(opts.size() > 0 and opts[0] == "apologize" and not opts.has("compliment"), "after a quarrel: apologising is the first option, no compliments (%s; \"%s\")" % [str(opts), DialogEngine.opener(cc)])
+	SocialCore.talk(c, npc, pid, "Test", "apologize", day0 + 10, cfg, 0.6, {"hour": 15})
+	check(not bool(SocialCore.edge(c, npc["npc_id"], pid).get("conflict", false)), "an apology resolves the conflict")
+	# the dialogue runs through the world authority with follow-ups; unoffered topics are refused
+	var recs: Array = [{"settlement_id": "stl_dlg_auth", "template_path": "res://data/settlement_templates/founding_basic.json", "founder_player_id": "plr_f",
+		"resident_player_ids": ["plr_f"], "admin_player_ids": ["plr_f"], "founded_at_unix": 1795000000, "time_zone": {"name": "Test/CET", "offset_min": 60}}]
+	var auth := WorldAuthority.create(func(): return recs, func(): return 1795000000 + 3600, cfg)
+	auth.ensure_population(recs[0])
+	var target: String = recs[0]["npcs"][2]["npc_id"]
+	var cl := LocalWorldClient.connect_to(auth, "plr_f")
+	var a1 := cl.submit({"kind": "talk", "settlement_id": "stl_dlg_auth", "payload": {"npc_id": target, "topic": "chat", "name": "F"}})
+	var bad := cl.submit({"kind": "talk", "settlement_id": "stl_dlg_auth", "payload": {"npc_id": target, "topic": "keep_promise", "name": "F"}})
+	check(a1.get("ok", false) and not (a1["result"]["next"] as Array).is_empty() and not bad.get("ok", true), "the authority answers with follow-ups and refuses topics that are not on offer now")
+	# initiative: a friend greets you once a day, a stranger rarely, a rival never
+	var f: Dictionary = SettlementCore.alive_npcs(c)[2]
+	var fe := SocialCore.edge(c, f["npc_id"], pid)
+	if fe.is_empty():
+		SocialCore.talk(c, f, pid, "Test", "chat", day0, cfg, 0.8)
+		fe = SocialCore.edge(c, f["npc_id"], pid)
+	fe["kind"] = "friend"
+	check(SocialCore.wants_to_talk(c, f, pid, day0 + 30) == "friend" and SocialCore.wants_to_talk(c, f, pid, day0 + 30) == "", "a friend starts a conversation when you pass by – once a day")
+	fe["kind"] = "rival"
+	check(SocialCore.wants_to_talk(c, f, pid, day0 + 31) == "", "a rival does not")
+
+
+## Great Council Chamber seats (docs/WORLD_COUNCIL_INTERIORS.md): unique ids,
+## reservations per player, substitutes, persistence.
+func _test_council_seats() -> void:
+	print("[council seats]")
+	var ids := CouncilSeats.valid_ids()
+	check(ids.size() == 1182, "1182 delegate seats with unique ids (%d)" % ids.size())
+	var st := {}
+	var seat := "D03-2-010"
+	check(CouncilSeats.reserve(st, seat, "plr_a", 1) == "" and CouncilSeats.holder_of(st, seat) == "plr_a", "a free seat can be reserved")
+	check(CouncilSeats.reserve(st, seat, "plr_b", 2) != "", "a reserved seat cannot be taken by someone else")
+	check(CouncilSeats.reserve(st, "D03-2-011", "plr_a", 3) != "", "preview rule: one seat per player")
+	check(CouncilSeats.may_sit(st, seat, "plr_b", false) != "" and CouncilSeats.may_sit(st, seat, "plr_a", true) == "", "only the holder sits on a reserved seat")
+	check(CouncilSeats.set_substitute(st, seat, "plr_a", "plr_s", true, 4) == "" and CouncilSeats.may_sit(st, seat, "plr_s", false) == "" and CouncilSeats.may_sit(st, seat, "plr_s", true) != "", "a named substitute may sit while the holder is absent – not while present")
+	check(CouncilSeats.set_substitute(st, seat, "plr_x", "plr_y", true, 5) != "" and CouncilSeats.reserve(st, "X99", "plr_q", 6) != "", "only the holder names substitutes; unknown seats are refused")
+	check(CouncilSeats.release(st, seat, "plr_b") != "" and CouncilSeats.release(st, seat, "plr_a") == "" and CouncilSeats.holder_of(st, seat) == "", "only the holder releases a seat")
+	# persistence through the world save
+	var world: Node = get_node("/root/WorldState")
+	world.use_storage("user://test_world_seats.json", true)
+	check(world.council_seat_command("reserve", seat, "plr_a") == "", "reserve through the world state")
+	world.load_world()
+	check(CouncilSeats.holder_of(world.landmark_state(Landmarks.WORLD_COUNCIL), seat) == "plr_a", "the reservation survives saving and loading the world")
+	world.use_storage("user://test_world_state.json", false)
 
 
 static func t0_social(day: int) -> int:

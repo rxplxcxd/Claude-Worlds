@@ -4,13 +4,15 @@ extends RefCounted
 ##
 ## Data: data/dialog/dialog.json – openers, nodes (player options) with
 ## conditions, answer groups (first matching group wins: specific before
-## general) with text variants, effects and follow-up options.
+## general; nodes with "mix" pool all matching context groups) with text
+## variants, effects and follow-up options.
 ## Context: everything the NPC "knows" right now – relationship to the
 ## player, shared memories, promises and conflicts, mood and needs, goals,
 ## family, clubs, job, place, time of day, recent settlement news, what was
 ## already said today. The same context always gives the same choice
-## (seeded by NPC, day and the number of talks), variants are not repeated
-## back to back, recently used topics step back.
+## (seeded by NPC, day and the number of talks); the last four lines said
+## on a topic are not repeated, recently used topics step back, ordinary
+## options rotate from conversation to conversation.
 
 const LEVELS := ["rival", "stranger", "acquaintance", "friend", "close", "partner"]
 const WEEKDAYS := ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"]

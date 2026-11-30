@@ -2,6 +2,29 @@
 
 Format angelehnt an „Keep a Changelog“. Versionen folgen `application/config/version` in `project.godot`.
 
+## [0.11.1] – Dialogsystem, generierte Innenräume für alle Gebäude, Ratsplätze, Kamera-Fix, Updates (30.11.2026)
+Produktversion bleibt **v0.1**.
+
+### Hinzugefügt
+- **Dialogsystem** ([DIALOG_SYSTEM.md](docs/DIALOG_SYSTEM.md)): regelbasiert und datengetrieben, ohne KI.
+  - Eröffnung, bis zu 5 Optionen, Antworten mit Folgeoptionen.
+  - Kontext: Beziehung, Erinnerungen, Stimmung, Bedürfnisse, Ziele, Beruf, Ort, Tageszeit, Neuigkeiten, Versprechen, Konflikte.
+  - Keine Wiederholung (die letzten 4 Sätze je Thema), wechselnde Optionen. Bekannte sprechen dich von sich aus an.
+- **Innenraumgenerator v2 für alle Siedlungsgebäude:** nach dem echten Grundriss (L/U/T-Formen → Flügel), Flure, Treppenhäuser, Obergeschosse, Palast mit Innenhof. Der Schlüssel wird je Gebäude gespeichert.
+- **Großer Ratssaal:** hinsetzen, Platz reservieren und freigeben (dauerhaft), Vertretungen.
+- **Updates ohne Cache-Leeren:** Build-ID in Seite und Service Worker, Seite zuerst aus dem Netz, alte Caches werden gelöscht.
+
+### Behoben
+- **Concordium:** Beim Betreten eines Innenraums erschien der Globus, und nach dem Verlassen klebte die Kamera.
+  - Ursache: Der Globus wurde nie ausgeblendet; ein Skriptfehler verhinderte das. Außerdem wurde die Kamera nach dem Umhängen nicht wieder aktiv.
+  - Jetzt: Der Globus wird beim Betreten ausgeblendet, die Szenen-Kamera wird aktiviert, und nach dem Verlassen wird die Außenkamera wiederhergestellt.
+- **Gespräche:** Antworten wechselten nur zwischen zwei Sätzen, Optionen waren immer dieselben fünf, und Vertrauen wuchs durch Gespräche nicht.
+- **CI:** Die Treppen-Aktionen verwiesen auf einen nicht vorhandenen Clip.
+
+### Tests
+- Neu: Dialog (10), Ratsplätze (10), Generator für alle Siedlungsgebäude und L-Grundriss (2).
+- Angepasst: Gesprächstests auf die Dialog-Engine.
+
 ## [0.11.0] – Türen und Durchscheinen, Phase 5: Social Life (25.11.2026)
 Produktversion bleibt **v0.1**.
 

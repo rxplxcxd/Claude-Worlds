@@ -10,7 +10,7 @@ Phasen werden **nur nach ausdrücklicher Freigabe durch den Projektinhaber** beg
 | 3 | Living World | **Freigegeben 24.11.2026 – implementiert (0.5.0)**: Identitäten, Bedürfnisse, Tagesabläufe, Berufe, Navigation, Utility AI, Interaktionen, Simulations-LOD, Persistenz ([LIVING_WORLD.md](LIVING_WORLD.md)); Abnahme + iPhone-Test ausstehend |
 | 4 | Settlement Foundation | umgesetzt (0.6.0), Abnahme offen |
 | 5 | Social Life | umgesetzt (0.11.0), Abnahme offen |
-| 6 | Economy | geplant |
+| 6 | Economy | **freigegeben 30.11.2026** – in Arbeit ([ECONOMY_SYSTEM.md](ECONOMY_SYSTEM.md)) |
 | 7 | Property & Construction | geplant |
 | 8 | Inter-Settlement Systems | geplant |
 | 9 | Government & Politics | geplant |
@@ -125,3 +125,28 @@ Weltratssitz auf **Kalistia**: Standort, Weltdefinition, Globus, eigenes Außen-
 | 11 Conflict | Kriminalität, Verletzungen durch Konflikte | Clips flinch/hurt, Animation „Die“ importiert |
 | 12/13 Multiplayer | Simulationsdienst, Firestore, Echtzeit | WorldAuthority/WorldClient, Befehle, Snapshots, Hash-Tests |
 | Wetter/Jahreszeiten | regionales Wetter und Jahreszeiten (Master-Prompt: Klima/Geografie), Schnee auf Boden und Dächern | `record.climate`, Living-Assets-Schnee- und Wetterzustände |
+
+## Offene Funktionen (Übersicht)
+Zentrale Liste der noch **nicht umgesetzten** Funktionen.
+- Spalte „Vorhanden“ = was heute schon als Grundlage existiert.
+- Phasen nach Master-Prompt; die Reihenfolge bleibt unverändert.
+- Langfristige Immersionsthemen (Audio, Wetter, Jahreszeiten, Ökosysteme, Verkehr …) stehen im [Immersion & Living World Masterplan](IMMERSION_AND_LIVING_WORLD_MASTERPLAN.md).
+
+| Funktion | Erwartete Funktionalität | Vorhanden | Fehlt noch | Abhängigkeiten | Phase |
+|---|---|---|---|---|---|
+| Kinder von Spieler:innen | Familienplanung mit Partner:in (NPC oder Spieler), Kind im Haushalt, Erziehung, Aufwachsen | Familienkanten, Lebensphasen, Kinder-NPC, §13.7 (Kinder sterben nicht), Haushalt | Partnerschaft Spieler↔NPC/Spieler, Entscheidung „Kind“, Spielerhaushalt, Betreuungspflichten ohne Login-Zwang | Wohnraum (7), Spieler↔Spieler (12) | 5-Erweiterung + 7/12 |
+| Spieler ↔ Spieler | Freundschaft, Partnerschaft, Nachrichten, Blockieren/Melden | Beziehungskanten mit `player:`-IDs, Weltautorität | Zweiter Mensch in derselben Welt, Chat, Moderation | Mehrspieler-Server | 12 |
+| Schulen, Bildung | Kinder gehen zur Schule, Qualifikationen für Berufe | Gebäudetyp Schule (Penzilla), Lebensphasen, Tagesabläufe | Schulbesuch im Tagesablauf, Lehrkräfte, Abschlüsse → Qualifikation | Wirtschaft/Qualifikation (6), Bau (7) | 6/7 |
+| Feste, Veranstaltungen | Stadtfest, Markt, Konzert, Gedenken; Spieler organisieren selbst | Vereinstreffen mit Termin und Ort, Ereignisprotokoll | Ereignissystem mit Ort/Zeit/Teilnahme, Aufbau/Deko, Wirkung auf Stimmung/Beziehungen | Wirtschaft (Stände, 6), Politik (Genehmigung, 9) | 5-Erweiterung, 6/9 |
+| Mehr soziale Interaktionen | Geschenke, Einladungen, gemeinsame Aktivitäten, Trösten, Streit schlichten | Gespräche, Versprechen, Konflikt/Entschuldigung, Vereinsbeitritt | Gegenstände schenken, Einladung zu Ort/Zeit, NPC↔NPC-Gespräche sichtbar | Waren (6) | 5-Erweiterung + 6 |
+| Weitere Dialogkategorien | Klatsch/Gerüchte, Politik, Handel/Preise, Arbeit suchen, Wegbeschreibung, Romanze | Dialog-Engine mit Bedingungen/Variablen/Folgeknoten (DIALOG_SYSTEM.md) | Inhalte und Bedingungen (`has:rumor`, Preise, Stellen), Informationsverbreitung | Wirtschaft (6), Politik (9), Chronik | 5-Erweiterung, 6, 9 |
+| Familienmechaniken | Hochzeit, Trennung, Erbe, Generationen, Familiennamen | Partnerschaften, Kinder, Erwachsenwerden | Zeremonien, Trennung, Erbschaft (Besitz), Stammbaum-Ansicht | Besitz (7), Wirtschaft (6) | 5-Erweiterung + 6/7 |
+| Concordium – politische Funktionen | Weltversammlung, Delegierte, Resolutionen, Abstimmungen, Sitzverteilung durch Institutionen | Begehbares Concordium, 1182 Plätze mit Reservierung/Vertretung, Grundstücksänderung nur per Resolution | Delegiertenwahl, Sitzungen, Abstimmungslogik, Tagesordnung, Live-Übertragung | Regierung/Politik (9), Weltgremien (10), Server (12) | 9/10 |
+| Nutzbare Fahrzeuge | Auto/Fahrrad fahren, NPC-Verkehr | (wird mit dem Auftrag vom 30.11.2026 begonnen) | – | Straßen (vorhanden), Wirtschaft (Kauf) | Wunsch Projektinhaber, s. Masterplan §7 |
+| Wetter, Jahreszeiten | regionales Wetter mit Wirkung auf Welt, Audio, NPC | Klimadaten der Region, Sonnenmodell, Schnee-/Wetterzustände der Living Assets | Wettersimulation, Darstellung, Kopplungen | Masterplan §2/§3 | Masterplan |
+| Audio | Umgebungsgeräusche, Musik, Raumakustik | – (keine Audio-Ausgabe) | Audio-Engine, lizenzgeprüfte Sounds | Masterplan §1 | Masterplan |
+| Bauen, Grundstücke | Bauen, Abreißen, Möbel, Innenausbau | Grundriss-Daten, Innenraumgenerator v2 (passt sich an Grundriss an) | Baumodus, Genehmigungen, Bauphasen | – | 7 |
+| Mehrere Siedlungen, Migration | Zuzug/Wegzug zwischen Siedlungen, Reisen | Lebenszyklus, `join_settlement` vorbereitet | Weitere Siedlungen, Reisen, Verkehrsnetz | Mehrspieler/Welt (8, 12) | 8 |
+| Regierung, Gesetze, Steuern | Wahlen, Ämter, Gesetze, Steuern | Verwaltung (Phase 4: Admin-Rechte), LAW_ENGINE-Konzept | Wahl- und Gesetzeslogik | Wirtschaft (6) | 9 |
+| Konflikte, Kriminalität | Diebstahl, Streit, Justiz | Konflikte in Beziehungen, Clips | Kriminalitäts- und Justizsystem | Politik (9) | 11 |
+| Echtes iPhone-Testen | Bedienung und Leistung auf dem Gerät | Emulation in Chromium | Test durch den Projektinhaber | – | laufend |

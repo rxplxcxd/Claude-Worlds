@@ -28,3 +28,10 @@ signal interact_pressed
 ## Camera commands from the HUD.
 signal camera_zoom_step(direction: int)
 signal camera_recenter_requested
+
+## Multiplayer test (docs/MULTIPLAYER_FOUNDATION.md): a chat line arrived /
+## the player wants to send one / the connection state changed.
+signal chat_line(sender: String, text: String, own: bool)
+signal chat_send_requested(text: String)
+signal multiplayer_status(text: String, online: bool)
+signal multiplayer_setting_changed

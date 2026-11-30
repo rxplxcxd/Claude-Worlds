@@ -289,6 +289,9 @@ func _build_npcs() -> void:
 	sync_property()
 	if not EventBus.build_mode_requested.is_connected(_toggle_build_mode):
 		EventBus.build_mode_requested.connect(_toggle_build_mode)
+	_setup_multiplayer()
+	if not EventBus.multiplayer_setting_changed.is_connected(_setup_multiplayer):
+		EventBus.multiplayer_setting_changed.connect(_setup_multiplayer)
 	if WorldState.authority:
 		WorldState.authority.attach_hot(sim)   # tier S0/S1 while the scene is open
 	sim.store()
@@ -873,6 +876,31 @@ var _scatter_nodes: Dictionary = {}     # cell -> scattered tree/bush (cleared f
 var _decor_nodes: Dictionary = {}       # building id -> its decoration props
 var _site_nodes: Dictionary = {}        # project id -> SiteNode
 var _property_seen := -1
+
+
+## Multiplayer test (docs/MULTIPLAYER_FOUNDATION.md §6): other players and
+## the chat, only while it is switched on in the menu.
+var net_presence: NetPresence
+var _chat_panel: ChatPanel
+
+
+func _setup_multiplayer() -> void:
+	var on := NetPresence.enabled()
+	if net_presence and (not on or net_presence.session.url != NetPresence.server_url()):
+		net_presence.queue_free()
+		net_presence = null
+	if not on:
+		if _chat_panel:
+			_chat_panel.queue_free()
+			_chat_panel = null
+		return
+	if _chat_panel == null:
+		_chat_panel = ChatPanel.new()
+		add_child(_chat_panel)
+	if net_presence == null:
+		net_presence = NetPresence.new()
+		net_presence.scene = self
+		objects.add_child(net_presence)
 
 
 func _toggle_build_mode() -> void:

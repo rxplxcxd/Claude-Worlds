@@ -657,6 +657,7 @@ func _run() -> void:
 	_test_vehicles()
 	_test_dev_tools()
 	_test_property()
+	await _test_net()
 
 	print("")
 	print("Passed: %d  Failed: %d" % [_passed, _failed.size()])
@@ -2439,3 +2440,87 @@ func _test_property() -> void:
 
 static func t0_social(day: int) -> int:
 	return day * 86400 - 3600
+
+
+## Multiplayer foundation (docs/MULTIPLAYER_FOUNDATION.md): protocol and a
+## real loopback server with two clients.
+func _wait_until(cond: Callable, sessions: Array, max_frames := 240) -> bool:
+	for i in max_frames:
+		for s in sessions:
+			(s as NetSession).poll()
+		if cond.call():
+			return true
+		await get_tree().process_frame
+	return false
+
+
+func _test_net() -> void:
+	print("[multiplayer foundation]")
+	var blocked: Array = ["idiot"]
+	check(NetProtocol.clean_chat("  Hallo\u0007 du Idiot!\n ", 240, blocked) == "Hallo du *****!", "chat: control characters removed, blocked word masked (any case)")
+	check(NetProtocol.clean_chat("x".repeat(500), 240, blocked).length() == 240, "chat: length capped")
+	check(NetProtocol.decode_client("{\"t\":\"hack\"}", 8192).is_empty() and NetProtocol.decode_client("kein json", 8192).is_empty() and NetProtocol.decode_client("{\"t\":\"ping\",\"x\":\"" + "ä".repeat(5000) + "\"}", 8192).is_empty(), "protocol: unknown types, non-JSON and oversized (bytes) messages are dropped")
+	var tok := NetProtocol.hmac_token("geheim", "plr_a")
+	check(tok.length() == 64 and tok != NetProtocol.hmac_token("geheim", "plr_b") and tok != NetProtocol.hmac_token("anders", "plr_a"), "auth: HMAC token bound to player and secret")
+	check(NetProtocol.same_token(tok, NetProtocol.hmac_token("geheim", "plr_a")) and not NetProtocol.same_token(tok, tok.substr(0, 63) + "0"), "auth: constant-time token comparison")
+	# loopback server
+	var store := "user://test_net_server.json"
+	if FileAccess.file_exists(store):
+		DirAccess.remove_absolute(store)
+	var server := SimServer.new()
+	server.storage_path = store
+	server.port_override = 18799
+	add_child(server)
+	var a := NetSession.new()
+	var b := NetSession.new()
+	add_child(a)
+	add_child(b)
+	var got := {"profiles_a": [], "chat_b": [], "notice_b": [], "presence_b": []}
+	a.profiles_received.connect(func(pl: Array) -> void: (got["profiles_a"] as Array).append_array(pl))
+	b.chat_received.connect(func(m: Dictionary) -> void: (got["chat_b"] as Array).append(m))
+	b.notice.connect(func(t: String) -> void: (got["notice_b"] as Array).append(t))
+	b.presence_updated.connect(func(pl: Array) -> void: (got["presence_b"] as Array).append_array(pl))
+	a.open("ws://127.0.0.1:18799", "plr_net_test_a", "Anna", {})
+	var ok_a: bool = await _wait_until(func(): return not a.welcomed_info.is_empty(), [a])
+	b.open("ws://127.0.0.1:18799", "plr_net_test_b", "Ben", {})
+	var ok_b: bool = await _wait_until(func(): return not b.welcomed_info.is_empty(), [a, b])
+	check(ok_a and ok_b and str(a.welcomed_info.get("settlement_id", "")) == "stl_server_test" and "resident" in a.welcomed_info.get("roles", []), "server: dev login from this machine, newcomers join the test settlement as residents")
+	check(await _wait_until(func(): return (got["profiles_a"] as Array).any(func(x): return x.get("id", "") == "plr_net_test_b" and x.get("name", "") == "Ben"), [a, b]), "presence: others get the newcomer's name and look once (profiles)")
+	# movement plausibility: a teleport is clamped, not trusted
+	a.send_presence("stl_server_test", Vector2(0, 0), 6, "idle")
+	await _wait_until(func(): return false, [a, b], 6)
+	a.send_presence("stl_server_test", Vector2(100000, 0), 6, "walk")
+	await _wait_until(func(): return false, [a, b], 6)
+	var srv_pos := Vector2.ZERO
+	for id in server._peers:
+		if server._peers[id]["player_id"] == "plr_net_test_a":
+			srv_pos = server._peers[id]["presence"].get("pos", Vector2.ZERO)
+	check(srv_pos.x > 0.0 and srv_pos.x < 2000.0, "presence: teleport clamped by the server (%.0f px instead of 100000)" % srv_pos.x)
+	check(await _wait_until(func(): return (got["presence_b"] as Array).any(func(x): return x.get("id", "") == "plr_net_test_a" and not x.has("appearance")), [a, b]), "presence: others see the player – movement only, no profile data per update")
+	# chat is cleaned by the server
+	a.chat("Du Idiot\u0001")
+	check(await _wait_until(func(): return (got["chat_b"] as Array).any(func(m): return str(m.get("text", "")) == "Du *****" and str(m.get("from", "")) == "plr_net_test_a"), [a, b]), "chat: delivered to the settlement, cleaned by the server")
+	# chat rate limit
+	for i in 20:
+		b.chat("spam %d" % i)
+	check(await _wait_until(func(): return (got["notice_b"] as Array).any(func(t): return "schnell" in str(t)), [a, b]), "chat: rate limit per player")
+	# rights: a plain resident may not moderate; the command issuer is the connection
+	b.moderate("mute", "plr_net_test_a", 10)
+	await _wait_until(func(): return false, [a, b], 10)
+	check(not server._muted.has("plr_net_test_a"), "moderation: refused without moderator/administration role")
+	var res := {}
+	a.command_result.connect(func(_id: String, r: Dictionary) -> void: res.merge(r, true))
+	a._send({"t": "cmd", "command": {"command_id": "cmd_net_spoof01", "kind": "approve_construction", "settlement_id": "stl_server_test", "issuer": "plr_founder", "payload": {"project": "x"}}})
+	check(await _wait_until(func(): return res.has("ok"), [a, b]) and not res["ok"], "commands: the issuer is the connection – a spoofed admin issuer is refused (%s)" % str(res.get("reason", "")))
+	var hello_again := []
+	a.notice.connect(func(t: String) -> void: hello_again.append(t))
+	a._send({"t": "hello", "protocol": NetProtocol.VERSION, "player_id": "plr_founder", "name": "x"})
+	check(await _wait_until(func(): return hello_again.has("already logged in"), [a, b]), "auth: one identity per connection (second hello refused)")
+	a.close()
+	b.close()
+	await _wait_until(func(): return false, [a, b], 10)
+	a.queue_free()
+	b.queue_free()
+	server.queue_free()
+	await get_tree().process_frame
+	DirAccess.remove_absolute(store)

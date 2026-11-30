@@ -1,0 +1,15 @@
+{
+ "_comment": "Simulation server defaults (docs/MULTIPLAYER_FOUNDATION.md). No secrets here: an auth secret comes from the environment variable WORLDS_AUTH_SECRET, never from the repository.",
+ "protocol": 1,
+ "port": 8787,
+ "max_players": 64,
+ "tick_hz": 10,
+ "presence_hz": 5,
+ "save_every_s": 60,
+ "max_message_bytes": 8192,
+ "rate": {"commands_per_10s": 20, "chat_per_min": 12, "presence_per_s": 12},
+ "chat": {"max_len": 240, "history": 50, "blocked_words": ["arschloch", "hurensohn", "wichser", "fotze", "nazi", "idiot"]},
+ "movement": {"max_speed_px_s": 520, "slack_px": 120},
+ "auth": {"_comment": "dev = the client names its player id; only accepted from localhost. hmac = token = HMAC-SHA256(secret, player_id) (secret from WORLDS_AUTH_SECRET). An identity provider (Firebase Auth or another) is an owner decision (Phase 12).", "mode": "dev"},
+ "roles": {"_comment": "Global roles by player id (moderation). Settlement roles come from the world state (residents, administration).", "moderator": [], "developer": []}
+}
